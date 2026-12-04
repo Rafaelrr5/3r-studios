@@ -1,0 +1,63 @@
+/* Estilo 1 · Editorial (Linho & Ipê) */
+:root{--bg:#F5F0E8;--surface:#FBF8F3;--ink:#1E1B17;--muted:#6E665C;--line:#E2D9CB;--line-strong:#BFB3A1;--accent:#B4532A;--accent-ink:#FFF;--accent-text:#9A4220;--pix:#2E6B3F;--radius:2px;--radius-btn:0;--radius-in:0;--font-d:'Instrument Serif',Georgia,serif;--font-b:'Instrument Sans',system-ui,sans-serif;--img-bg:#EDE5D8;--max:1320px;--gut:32px;--promo-bg:#1E1B17;--promo-ink:#F5F0E8;--card-name-font:500 .95rem/1.35 var(--font-b);--grid-gap:40px 22px;--img-ratio:4/5}
+h1,h2{font-weight:400;letter-spacing:-.01em}
+.lg{font:400 30px/1 var(--font-d);letter-spacing:-.01em;white-space:nowrap}
+.lg i{color:var(--accent)}
+.hd-in{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.hd-in .logo{grid-column:2;grid-row:1}
+.hd-in .search{grid-column:1;grid-row:1;justify-self:start;max-width:360px}
+.hd-in .hd-actions{grid-column:3;justify-self:end}
+.search input{background:transparent;border-width:0 0 1px;padding-left:0}
+.cats{justify-content:center}
+.btn{text-transform:uppercase;letter-spacing:.08em;font-size:.82rem}
+.card-img img{object-position:center 30%}
+.card-price b{font-weight:500}
+.a-hero{position:relative;height:min(82vh,760px);min-height:520px;overflow:hidden}
+.a-hero img{width:100%;height:100%;object-fit:cover;object-position:70% center}
+.a-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(245,240,232,.94) 0%,rgba(245,240,232,.8) 34%,rgba(245,240,232,0) 58%);pointer-events:none}
+.a-hero-t{z-index:1}
+.a-hero-t{position:absolute;left:max(32px,calc((100vw - 1320px)/2 + 32px));top:50%;transform:translateY(-50%);max-width:600px}
+.a-hero h1{font-size:clamp(2.8rem,6vw,5.4rem);line-height:.98;margin:.15em 0 .3em}
+.a-hero p{font-size:1.08rem;max-width:42ch}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:600;color:var(--accent-text)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.a-sec{padding-top:72px}
+.a-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.a-head h2{font-size:clamp(2rem,3.4vw,2.8rem);margin:0}
+.a-head a{font-size:.9rem;text-underline-offset:4px}
+.a-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;padding-top:80px}
+.a-split-img{display:block;overflow:hidden;background:var(--img-bg)}
+.a-split-img img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .6s}
+.a-split-img:hover img{transform:scale(1.03)}
+.a-split-t h2{font-size:clamp(2.4rem,4.4vw,4rem);margin:.1em 0 .3em}
+.a-split-t p{font-size:1.08rem;max-width:44ch}
+.a-price{font:400 2rem/1 var(--font-d)!important;margin:24px 0!important}
+.a-price small{font:500 .9rem var(--font-b);color:var(--pix);margin-left:8px}
+.a-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.a-cats a{position:relative;display:block;overflow:hidden;text-decoration:none;background:var(--img-bg)}
+.a-cats img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .6s}
+.a-cats a:hover img{transform:scale(1.03)}
+.a-cats span{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;font:400 1.8rem/1 var(--font-d);background:linear-gradient(transparent,rgba(30,27,23,.55));color:#fff}
+.a-serv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:72px;padding-bottom:24px}
+.a-serv div{border-top:1px solid var(--ink);padding-top:14px}
+.a-serv b{display:block;font:400 1.4rem/1.2 var(--font-d)}
+.a-serv span{color:var(--muted);font-size:.92rem}
+.ft{--ft-bg:#1E1B17;--ft-ink:#F5F0E8}
+.ft .lg{font-size:34px}
+.bot{--bot-bg:#1E1B17;--bot-ink:#F5F0E8}
+@media (max-width:900px){
+  .a-hero::after{display:none}
+  .hd-in{grid-template-columns:auto 1fr auto}
+  .hd-in .logo{grid-column:2;justify-self:center}
+  .hd-in .search{grid-column:1/-1;grid-row:2;max-width:none}
+  .hd-in .hd-actions{grid-column:3}
+  .lg{font-size:26px}
+  .a-hero{height:auto;min-height:0;display:flex;flex-direction:column}
+  .a-hero img{height:52vh}
+  .a-hero-t{position:static;transform:none;padding:28px var(--gut) 8px;max-width:none}
+  .a-split{grid-template-columns:1fr;gap:24px}
+  .a-cats{grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .a-cats span{font-size:1.2rem;padding:12px}
+  .a-serv{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){.a-sec{padding-top:48px}.a-cats{grid-template-columns:1fr}.a-cats img{aspect-ratio:16/10}}
