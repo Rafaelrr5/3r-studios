@@ -166,7 +166,7 @@ class PagesBuildTests(unittest.TestCase):
             html = page.read_text(encoding='utf-8')
             self.assertIn('<meta name="robots" content="noindex">', html, rel)
             self.assertIn('Empresa fictícia', html, rel)
-            self.assertNotRegex(html, r'wa\.me/\d|tel:', rel)
+            self.assertNotRegex(html, r'wa\.me/(?!5532988767327\?)\d|wa\.me/[?"\x27]|tel:', rel)
             self.assertIn(f'href="{rel[:-len("index.html")]}"', sites, rel)
             for href in re.findall(r'(?:href|src)="([^"]+)"', html):
                 if re.match(r'(https?:|data:|#|mailto:)', href):

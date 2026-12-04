@@ -18,6 +18,6 @@
     if(dt){var p=dt.split('-');m+='\nData pensada: '+p[2]+'/'+p[1]+'/'+p[0];}
     if(tipos.length)m+='\nQueremos: '+tipos.join(', ');
     m+='\nPodem me passar um orçamento?';
-    window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
+    window.open('https://wa.me/5532988767327?text=Ol%C3%A1%21%20Vi%20o%20modelo%20de%20site%20Varanda%20do%20Trilho%20na%203R%20Studios%20e%20tenho%20interesse%20em%20fazer%20um%20pedido.','_blank','noopener');
   });}
 })();
