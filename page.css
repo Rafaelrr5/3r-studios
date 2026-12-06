@@ -221,3 +221,15 @@ html[data-theme="dark"] .apps .shape{background:var(--pa,#F2EFE7)}
 html:not([lang="pt-BR"]) .doc .sh{display:block}html:not([lang="pt-BR"]) .doc .sv{display:none}
 .doc h3#mais-exemplos{margin-top:48px}
 .doc .thumbs small{margin-top:-6px;color:var(--mute);font-size:calc(.85rem * var(--s))}
+
+/* /sites hero: try-it-on-your-phone demo */
+.doc .inclui{color:var(--mute);margin-top:14px;max-width:44ch}
+.doc .teste{display:flex;gap:20px;align-items:center;margin-top:32px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:560px}
+.doc .teste p{margin-top:0}
+.doc .teste .tt{font-weight:700;font-size:calc(1.125rem * var(--s));margin-bottom:6px}
+.doc .teste .ir{display:inline-block;margin-top:10px}
+.doc .qr{margin:0;flex:0 0 112px;text-align:center}
+.doc .qr path{fill:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+.doc .qr svg{display:block;width:112px;height:112px;padding:8px;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.doc .qr figcaption{color:var(--mute);font-size:calc(.75rem * var(--s));line-height:1.3;margin-top:6px}
+@media (max-width:860px),(pointer:coarse){.doc .qr{display:none}}
