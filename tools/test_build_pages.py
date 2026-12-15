@@ -51,6 +51,20 @@ class PagesBuildTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.build(source, source.parent)
 
+    def test_private_panel_ships_ui_only_noindex_and_unlinked(self):
+        root = MODULE.ROOT
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'site'
+            MODULE.build(root, out)
+            self.assertEqual(sorted(p.name for p in (out / 'painel').iterdir()), ['index.html', 'painel.css', 'painel.js'])
+            for private in ('functions', 'lib', 'migrations', 'wrangler.toml', '.dev.vars'):
+                self.assertFalse((out / private).exists(), private)
+        self.assertIn('noindex', (root / 'painel/index.html').read_text(encoding='utf-8'))
+        self.assertRegex((root / '_headers').read_text(encoding='utf-8'), r'/painel/\*\n  X-Robots-Tag: noindex')
+        for page in MODULE.PAGES + ('sitemap.xml',):
+            self.assertNotRegex((root / page).read_text(encoding='utf-8'), r'(href="[^"]*|<loc>[^<]*)/?painel', page)
+        self.assertNotRegex((root / 'wrangler.toml').read_text(encoding='utf-8'), r'(?i)(senha|segredo|token)\s*=')
+
     def test_ads_files_ship_with_the_publisher_line(self):
         root = Path(__file__).resolve().parent.parent
         self.assertIn('ads.txt', MODULE.STATIC)

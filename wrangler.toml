@@ -1,0 +1,12 @@
+# Cloudflare Pages project config (source of truth once deployed): Functions in functions/ and the
+# D1 database behind /api/e (site counter) and /api/painel/* (private panel + CRM).
+# Secrets (set with `wrangler pages secret put`, never here): PAINEL_SENHA_HASH, PAINEL_SEGREDO, CRM_TOKEN.
+name = "3r-studios"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "3r-crm"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

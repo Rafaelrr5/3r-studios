@@ -236,6 +236,7 @@ ${isPT() ? '<label class="tog">Tradutor de Libras (VLibras) <input type="checkbo
       // Content already on screen shows at once instead of replaying its entrance.
       document.querySelectorAll('.rv, .end h2').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in-view'); });
       frame();
+      count('view');
     };
     if (document.startViewTransition && !still()) await document.startViewTransition(swap).updateCallbackDone; else swap();
     const target = document.querySelector('.hd .langs a[aria-current]');
@@ -249,6 +250,32 @@ ${isPT() ? '<label class="tog">Tradutor de Libras (VLibras) <input type="checkbo
   });
   // Back/Forward between languages swaps again; in-page anchor jumps keep the same path and are left alone.
   addEventListener('popstate', () => { if (location.pathname !== shownPath) swapTo(location.href, false); });
+
+  // Visit and contact counter for 3R's own panel (/painel/): no cookie, no identifier, no IP (see
+  // privacidade.html). Campaign tags from the landing address stay for this tab only, so a later
+  // WhatsApp click is credited to the campaign that brought the visitor.
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign'];
+  let camp = {};
+  try {
+    const qs = new URLSearchParams(location.search);
+    if (UTM.some(k => qs.get(k))) sessionStorage.setItem('3r-utm', JSON.stringify(UTM.map(k => qs.get(k) || '')));
+    const [us, um, uc] = JSON.parse(sessionStorage.getItem('3r-utm') || '[]');
+    camp = { us, um, uc };
+  } catch (e) { /* storage blocked: count without campaign */ }
+  function count(t, b, first) {
+    if (!navigator.sendBeacon) return;
+    const body = { t, p: location.pathname, l: root.lang, d: matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador', us: camp.us, um: camp.um, uc: camp.uc };
+    if (b) body.b = b;
+    if (first && document.referrer) body.r = document.referrer;
+    try { navigator.sendBeacon('/api/e', JSON.stringify(body)); } catch (e) { /* counting never breaks the page */ }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="wa.me/"], a[href^="mailto:"]');
+    if (!a) return;
+    const label = a.dataset.track || a.getAttribute('aria-label') || a.textContent.replace(/\s+/g, ' ').trim();
+    count(a.href.startsWith('mailto:') ? 'email' : 'whatsapp', label.slice(0, 80) || a.className);
+  }, true);
+  count('view', '', true);
 
   init();
 }());

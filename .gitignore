@@ -4,3 +4,5 @@ __pycache__/
 # Downloadable binaries are published as GitHub Release assets.
 downloads/*.zip
 .wrangler/
+dist/
+.dev.vars
