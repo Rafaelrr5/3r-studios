@@ -37,7 +37,7 @@
     document.querySelectorAll('.aba').forEach(s => { s.hidden = s.id !== aba; });
     carregar();
   }));
-  const carregar = () => (aba === 'metricas' ? metricas() : leads());
+  const carregar = () => (aba === 'metricas' ? (antes(), metricas()) : leads());
 
   // ---------- metrics ----------
   let dias = 30;
@@ -87,6 +87,37 @@
       { t: 'Etapa', f: l => ETAPAS[l.etapa] }, { t: 'Quando', f: l => `<span class="${l.proximo < m.hoje ? 'atraso' : ''}">${dataBR(l.proximo)}</span>` }]);
   }
   document.addEventListener('click', e => { const b = e.target.closest('.lk[data-id]'); if (b) abrir(+b.dataset.id); });
+
+  // ---------- before the panel (frozen estimates; loaded once) ----------
+  let antesCarregado = false;
+  async function antes() {
+    if (antesCarregado) return;
+    let h;
+    try { h = await api('historico'); } catch { return; }
+    antesCarregado = true;
+    const cf = h.cloudflare, g = h.google;
+    if (!cf && !g) return;
+    const aprox = n => '≈' + num.format(n);
+    const ate = [cf?.periodo?.ate, g?.periodo?.ate].filter(Boolean).sort().pop();
+    const de = [cf?.periodo?.de, g?.periodo?.de].filter(Boolean).sort()[0];
+    $('#antes-periodo').textContent = de && ate ? `${dataBR(de)} a ${dataBR(ate)}` : '';
+    $('#b-cf').hidden = !cf;
+    if (cf) {
+      $('#cf-resumo').innerHTML = `<b>${aprox(cf.visitas)}</b> visitas · <b>${aprox(cf.paginas_vistas)}</b> páginas vistas · ${num.format(cf.dias_com_visita)} dias com acesso`;
+      const col = (t, k, v = 'Visitas') => [{ t, k }, { t: v, n: 1, f: l => aprox(l.visitas) }];
+      tabela('#cf-paginas', cf.paginas, col('Página', 'pagina', 'Vistas'));
+      tabela('#cf-origens', cf.origens, col('Origem', 'origem'));
+      tabela('#cf-aparelhos', cf.aparelhos, col('Aparelho', 'aparelho'));
+      tabela('#cf-paises', cf.paises, col('País', 'pais'));
+    }
+    $('#b-google').hidden = !g;
+    if (g) {
+      $('#g-resumo').innerHTML = `<b>${num.format(g.totais.cliques)}</b> cliques · <b>${num.format(g.totais.impressoes)}</b> vezes que o site apareceu na busca`;
+      tabela('#g-consultas', g.consultas, [{ t: 'Busca', k: 'q' }, { t: 'Cliques', n: 1, f: l => num.format(l.cliques) },
+        { t: 'Apareceu', n: 1, f: l => num.format(l.impressoes) }, { t: 'Posição', n: 1, f: l => l.posicao.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) }]);
+    }
+    $('#antes').hidden = false;
+  }
 
   // ---------- leads ----------
   let filtro = '', termo = '', tm;

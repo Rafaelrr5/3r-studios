@@ -56,6 +56,27 @@
         <div id="t-follow"></div>
       </div>
       <p class="nota">Contagem própria do site, sem cookies: cada aba aberta conta uma visita por página. Robôs e prévias de link ficam de fora.</p>
+
+      <section class="antes" id="antes" aria-labelledby="antes-h" hidden>
+        <div class="cab"><h2 id="antes-h">Antes do painel</h2><p class="ks" id="antes-periodo"></p></div>
+        <div class="bloco" id="b-cf">
+          <h3>Visitas (estimativa da Cloudflare)</h3>
+          <p class="resumo" id="cf-resumo"></p>
+          <div class="grade">
+            <div id="cf-paginas"></div>
+            <div id="cf-origens"></div>
+            <div id="cf-aparelhos"></div>
+            <div id="cf-paises"></div>
+          </div>
+          <p class="nota">A Cloudflare registra cerca de 1 em cada 10 visitas e multiplica por 10, então os números são aproximados. Cliques no WhatsApp e campanhas não eram registrados antes do painel.</p>
+        </div>
+        <div class="bloco" id="b-google">
+          <h3>Buscas no Google</h3>
+          <p class="resumo" id="g-resumo"></p>
+          <div id="g-consultas"></div>
+          <p class="nota">Dados do Search Console. O Google esconde buscas muito raras, então a soma da tabela pode ficar abaixo do total.</p>
+        </div>
+      </section>
     </section>
 
     <section id="clientes" class="aba" hidden>

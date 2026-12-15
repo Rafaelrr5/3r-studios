@@ -73,5 +73,12 @@ r = await req(`/api/painel/leads/${novo.id}`, { method: 'DELETE', headers: C });
 r = await req(`/api/painel/leads/${novo.id}`, { headers: C });
 t('delete -> then 404', r.status === 404, r.status);
 
+// Pre-panel snapshots: private, and shaped as { cloudflare, google } (each null when not loaded).
+r = await fetch(base + '/api/painel/historico');
+t('history without login -> 401', r.status === 401, r.status);
+r = await req('/api/painel/historico', { headers: C });
+const hist = await r.json().catch(() => ({}));
+t('history returns both sources', r.status === 200 && 'cloudflare' in hist && 'google' in hist, JSON.stringify(hist).slice(0, 120));
+
 console.log(`\n${ok} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

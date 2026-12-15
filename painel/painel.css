@@ -65,6 +65,14 @@ td { padding: .45rem .5rem .45rem 0; border-bottom: 1px solid #f0eee7; vertical-
 td small, .lead small { color: var(--mute); }
 .vazio { color: var(--mute); margin: 0; list-style: none; }
 .nota { color: var(--mute); font-size: .85rem; }
+/* before the panel: frozen estimates, visually set apart from the live counter */
+.antes { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px dashed var(--line); }
+.antes .cab { margin-bottom: .75rem; }
+.antes h2 { margin: 0; }
+.antes h3 { margin: 0 0 .25rem; font-size: 1.05rem; }
+.antes .resumo { margin: 0 0 .75rem; }
+.antes .grade { gap: 1rem 1.5rem; }
+.antes .nota { margin: .75rem 0 0; }
 .grafico .barras { display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; gap: 2px; height: 160px; border-bottom: 1px solid var(--line); }
 .bar { position: relative; height: 100%; }
 .bar span { position: absolute; bottom: 0; left: 0; right: 0; height: var(--h); border-radius: 3px 3px 0 0; }
