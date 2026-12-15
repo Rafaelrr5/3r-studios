@@ -1,12 +1,18 @@
 # Cloudflare Pages project config (source of truth once deployed): Functions in functions/ and the
 # D1 database behind /api/e (site counter) and /api/painel/* (private panel + CRM).
-# Secrets (set with `wrangler pages secret put`, never here): PAINEL_SENHA_HASH, PAINEL_SEGREDO, CRM_TOKEN.
+# Secrets (set with `wrangler pages secret put`, never here): GOOGLE_CLIENT_SECRET, PAINEL_SESSION_SECRET,
+# and optionally CRM_TOKEN (bearer for automation; unset = bearer access off).
 name = "3r-studios"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-12-01"
 
+[vars]
+# Public values: the OAuth client ID and its registered return address.
+GOOGLE_CLIENT_ID = "765487268425-e4pggp213h1jpt7o54nedo3g1jlkrsde.apps.googleusercontent.com"
+GOOGLE_REDIRECT_URI = "https://3rstudios.com.br/api/painel/callback"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "3r-crm"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "eb7eeb0a-8cec-4c11-ab90-7aa1ff74a65f"
 migrations_dir = "migrations"

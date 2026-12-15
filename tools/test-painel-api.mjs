@@ -1,10 +1,13 @@
 // End-to-end check of the panel API against a running `wrangler pages dev dist` (local D1, .dev.vars secrets).
-// Usage: node tools/test-painel-api.mjs http://127.0.0.1:8799 <password> <crm_token>
-const [base, senha, token] = process.argv.slice(2);
+// Usage: CRM_TOKEN from local test environment; node tools/test-painel-api.mjs http://127.0.0.1:8799
+const [base] = process.argv.slice(2);
+const token = process.env.CRM_TOKEN || '';
+if (!base || !token) throw new Error('Pass the local API URL and set CRM_TOKEN in the test process.');
+let authenticated = false;
 let ok = 0, fail = 0;
 const t = (name, cond, extra = '') => { cond ? ok++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${cond ? '' : ' ' + extra}`); };
 const O = { origin: base, 'content-type': 'application/json' };
-const req = (p, o = {}) => fetch(base + p, { ...o, headers: { ...O, ...(o.headers || {}) } });
+const req = (p, o = {}) => fetch(base + p, { ...o, headers: { ...O, ...(authenticated && p.startsWith('/api/painel/') ? { authorization: `Bearer ${token}` } : {}), ...(o.headers || {}) } });
 const ua = { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile' };
 
 // counter
@@ -19,25 +22,20 @@ t('non-path page -> 400', r.status === 400, r.status);
 r = await req('/api/e', { method: 'POST', headers: { 'user-agent': 'Googlebot/2.1' }, body: JSON.stringify({ t: 'view', p: '/' }) });
 t('bot ignored -> 204', r.status === 204, r.status);
 
-// auth wall
+// Auth wall and Google-only login
 r = await req('/api/painel/leads');
 t('leads without login -> 401', r.status === 401, r.status);
 r = await req('/api/painel/metricas', { headers: { authorization: 'Bearer wrong' } });
 t('wrong token -> 401', r.status === 401, r.status);
-r = await req('/api/painel/login', { method: 'POST', headers: { origin: 'https://evil.example' }, body: JSON.stringify({ senha }) });
-t('login from other origin -> 403', r.status === 403, r.status);
-r = await req('/api/painel/login', { method: 'POST', body: JSON.stringify({ senha: 'errada' }) });
-t('wrong password -> 401', r.status === 401, r.status);
-r = await req('/api/painel/login', { method: 'POST', body: JSON.stringify({ senha }) });
-const cookie = (r.headers.get('set-cookie') || '').split(';')[0];
-t('right password -> 200 + HttpOnly cookie', r.status === 200 && /HttpOnly/.test(r.headers.get('set-cookie')) && /SameSite=Strict/.test(r.headers.get('set-cookie')), r.status);
-const C = { cookie };
-r = await req('/api/painel/login', { headers: C });
-t('session recognised', (await r.json()).entrou === true);
-r = await req('/api/painel/leads', { method: 'POST', headers: { cookie, origin: 'https://evil.example' }, body: JSON.stringify({ nome: 'x' }) });
-t('cookie write from other origin -> 403', r.status === 403, r.status);
-r = await req('/api/painel/leads', { headers: { cookie: cookie.replace(/.$/, c => (c === 'A' ? 'B' : 'A')) } });
-t('tampered cookie -> 401', r.status === 401, r.status);
+r = await req('/api/painel/login', { method: 'POST', body: JSON.stringify({ senha: 'legacy-password' }) });
+t('password login endpoint removed -> 405', r.status === 405 && !r.headers.get('set-cookie'), r.status);
+r = await req('/api/painel/login');
+const loginLocation = r.headers.get('location') || '';
+t('Google login starts or fails closed when OAuth is unconfigured', (r.status === 302 && loginLocation.startsWith('https://accounts.google.com/')) || r.status === 503, r.status);
+authenticated = true;
+const C = { authorization: `Bearer ${token}` };
+r = await req('/api/painel/leads', { method: 'POST', headers: { ...C, origin: 'https://evil.example' }, body: JSON.stringify({}) });
+t('bearer request reaches validation despite browser Origin', r.status === 400, r.status);
 
 // metrics
 r = await req('/api/painel/metricas?dias=7', { headers: C });
@@ -75,9 +73,5 @@ r = await req(`/api/painel/leads/${novo.id}`, { method: 'DELETE', headers: C });
 r = await req(`/api/painel/leads/${novo.id}`, { headers: C });
 t('delete -> then 404', r.status === 404, r.status);
 
-// lockout (5 wrong in a row reach the limit)
-for (let i = 0; i < 5; i++) await req('/api/painel/login', { method: 'POST', body: JSON.stringify({ senha: 'x' }) });
-r = await req('/api/painel/login', { method: 'POST', body: JSON.stringify({ senha }) });
-t('6th attempt within 15 min -> 429 even with right password', r.status === 429, r.status);
 console.log(`\n${ok} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

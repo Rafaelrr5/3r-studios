@@ -20,18 +20,14 @@
     return body;
   }
 
-  // ---------- login ----------
+  // ---------- Google OAuth session ----------
   function mostrar(logado) {
     $('#entrar').hidden = logado; $('#app').hidden = !logado;
-    if (logado) carregar(); else $('#senha').focus();
+    if (logado) carregar();
   }
-  $('#form-entrar').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msg = $('#msg-entrar'); msg.textContent = '';
-    try { await api('login', { method: 'POST', body: JSON.stringify({ senha: $('#senha').value }) }); $('#senha').value = ''; mostrar(true); }
-    catch (err) { msg.textContent = err.message; }
-  });
-  $('#sair').addEventListener('click', async () => { await api('login', { method: 'DELETE' }).catch(() => {}); mostrar(false); });
+  const msgLogin = new URLSearchParams(location.search).get('erro');
+  if (msgLogin) $('#msg-entrar').textContent = 'Não foi possível entrar. Tente novamente com a conta autorizada.';
+  $('#sair').addEventListener('click', async () => { await api('logout', { method: 'POST' }).catch(() => {}); mostrar(false); });
 
   // ---------- tabs ----------
   let aba = 'metricas';
@@ -163,5 +159,5 @@
     try { await api('leads/' + atual, { method: 'DELETE' }); dlg.close(); carregar(); } catch (err) { $('#msg-lead').textContent = err.message; }
   });
 
-  api('login').then(r => mostrar(r.entrou)).catch(() => mostrar(false));
+  api('session').then(r => mostrar(r.entrou)).catch(() => mostrar(false));
 }());

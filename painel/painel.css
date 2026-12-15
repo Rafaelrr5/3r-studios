@@ -29,7 +29,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* login */
 .entrar { min-height: 100svh; display: grid; place-items: center; padding: 1rem; }
 .cartao { width: min(380px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2rem; display: grid; gap: .6rem; }
-.cartao h1 { margin: .5rem 0; }
+.cartao h1 { margin: .5rem 0 0; }
+.cartao > p:not(.marca):not(.msg) { margin: 0; color: var(--mute); }
+.cartao .btn { margin-top: .5rem; }
 input, select, textarea { width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1px solid #c9c5b9; border-radius: 8px; background: #fff; }
 textarea { resize: vertical; }
 .msg { color: var(--red); min-height: 1.2em; margin: 0; font-size: .95rem; }

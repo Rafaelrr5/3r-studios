@@ -10,15 +10,14 @@
 <script src="painel.js" defer></script>
 </head>
 <body>
-<main id="entrar" class="entrar" hidden>
-  <form class="cartao" id="form-entrar">
+<main id="entrar" class="entrar">
+  <section class="cartao" aria-labelledby="login-title">
     <p class="marca">3R<span class="pt" aria-hidden="true"></span> Painel</p>
-    <h1>Entrar</h1>
-    <label for="senha">Senha</label>
-    <input id="senha" name="senha" type="password" autocomplete="current-password" required>
-    <p class="msg" id="msg-entrar" role="alert"></p>
-    <button class="btn pri" type="submit">Entrar</button>
-  </form>
+    <h1 id="login-title">Acesso restrito</h1>
+    <p>Entre com a conta Google autorizada.</p>
+    <p class="msg" id="msg-entrar" role="alert" aria-live="polite"></p>
+    <a class="btn pri" id="entrar-google" href="/api/painel/login">Entrar com Google</a>
+  </section>
 </main>
 
 <div id="app" hidden>

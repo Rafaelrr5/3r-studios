@@ -35,7 +35,3 @@ CREATE TABLE notas (
   texto TEXT NOT NULL
 );
 CREATE INDEX notas_lead ON notas(lead_id);
-
--- Failed panel logins per IP, kept one day, for the 5-per-15-minutes lockout.
-CREATE TABLE tentativas (ip TEXT NOT NULL, ts INTEGER NOT NULL);
-CREATE INDEX tentativas_ip ON tentativas(ip, ts);
