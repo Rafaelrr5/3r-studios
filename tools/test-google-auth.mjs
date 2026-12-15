@@ -87,6 +87,9 @@ const success = await callback({ request: new Request(`https://3rstudios.com.br/
 const session = cookieValue(success.headers.get('set-cookie'), 'painel');
 check('valid Google token for the exact owner creates a session', success.status === 303 && success.headers.get('location') === '/painel/' && !!session);
 check('session cookie is Secure, HttpOnly, Strict', /HttpOnly/.test(success.headers.get('set-cookie')) && /Secure/.test(success.headers.get('set-cookie')) && /SameSite=Strict/.test(success.headers.get('set-cookie')));
+// Browsers need one Set-Cookie header per cookie; a joined header silently drops the session.
+const each = success.headers.getSetCookie();
+check('callback sends the session as its own Set-Cookie header', each.length === 2 && each.some(c => /^painel=[\w-]+\.[\w-]+; Path=\/;/.test(c)) && each.some(c => /^painel_oauth=; /.test(c)));
 const sessionCookie = `painel=${session}`;
 const sessionCheck = await sessionStatus({ request: new Request('https://3rstudios.com.br/api/painel/session', { headers: { cookie: sessionCookie } }), env });
 check('signed owner session is recognized', (await sessionCheck.json()).entrou === true);

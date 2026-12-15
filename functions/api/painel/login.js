@@ -55,5 +55,8 @@ async function callback(request, env) {
   let valid = false;
   try { valid = !!token?.id_token && await verifyIdToken(token.id_token, env, saved[1]); } catch { return fail(); }
   if (!valid) return fail();
-  return new Response(null, { status: 303, headers: { location: '/painel/', 'set-cookie': [clear, cookieSessao(await novaSessao(env))], 'cache-control': 'no-store' } });
+  const headers = new Headers({ location: '/painel/', 'cache-control': 'no-store' });
+  headers.append('set-cookie', clear);
+  headers.append('set-cookie', cookieSessao(await novaSessao(env)));
+  return new Response(null, { status: 303, headers });
 }
