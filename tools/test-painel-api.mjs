@@ -108,6 +108,7 @@ await patch(p, { proximo: dia(-1) });
 r = await patch(p, { optout: true });
 L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
 t('opt-out: closed as lost with reason, no follow-up', L.lead.optout === 1 && L.lead.etapa === 'perdido' && L.lead.motivo && L.lead.proximo === null, JSON.stringify(L.lead));
+t('opt-out keeps only name, number and date (history cleared)', L.lead.optout_em > 0 && L.notas.length === 2 && L.notas.every(n => /não receber|Etapa:/.test(n.texto)), JSON.stringify(L.notas));
 r = await patch(p, { toque: true });
 t('touch on opted-out lead -> 409', r.status === 409, r.status);
 r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Reimport', telefone: '32988880000', origem: 'prospeccao' }) });

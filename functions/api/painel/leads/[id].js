@@ -23,6 +23,7 @@ export async function onRequestPatch({ params, request, env }) {
   if (!antes) return erro('Lead não encontrado.', 404);
   const t = agora();
   const notas = [];
+  const ops = [];
   if (b.toque === true) {
     if (campos.optout ?? antes.optout) return erro('Este lead pediu para não ser contatado.', 409);
     const n = antes.toques + 1, dias = CADENCIA[n];
@@ -34,13 +35,24 @@ export async function onRequestPatch({ params, request, env }) {
       : `Contato ${n} registrado, fim da sequência. Se não responder, feche como Perdido (sem resposta).`);
   }
   if (campos.optout === 1 && !antes.optout) {
+    // Data minimization (privacy page): after an opt-out only the name, the number and the date stay.
     campos.proximo = null;
+    campos.optout_em = t;
+    campos.email = null;
+    campos.valor = null;
+    campos.empresa = null;
+    campos.servico = null;
+    campos.pontos = null;
+    ops.push(env.DB.prepare('DELETE FROM notas WHERE lead_id = ?').bind(id));
     if (!('etapa' in campos) && ['novo', 'contato', 'conversa'].includes(antes.etapa)) {
       campos.etapa = 'perdido';
       campos.motivo = campos.motivo || 'Pediu para não ser contatado';
     }
     notas.push('Pediu para não receber mais contato.');
-  } else if (campos.optout === 0 && antes.optout) notas.push('Voltou a aceitar contato.');
+  } else if (campos.optout === 0 && antes.optout) {
+    campos.optout_em = null;
+    notas.push('Voltou a aceitar contato.');
+  }
   if (campos.etapa && campos.etapa !== antes.etapa) {
     const motivo = 'motivo' in campos ? campos.motivo : antes.motivo;
     if (campos.etapa === 'perdido' && !motivo) return erro('Informe o motivo da perda.');
@@ -50,10 +62,11 @@ export async function onRequestPatch({ params, request, env }) {
   const nota = typeof b.nota === 'string' ? b.nota.trim().slice(0, 4000) : '';
   if (nota) notas.push(nota); // last, so the owner's own note shows on top
   const cols = Object.keys(campos);
-  const ops = [env.DB.prepare(`UPDATE leads SET ${cols.map(k => `${k} = ?, `).join('')}atualizado = ? WHERE id = ?`).bind(...cols.map(k => campos[k]), t, id)];
+  ops.push(env.DB.prepare(`UPDATE leads SET ${cols.map(k => `${k} = ?, `).join('')}atualizado = ? WHERE id = ?`).bind(...cols.map(k => campos[k]), t, id));
   for (const texto of notas) ops.push(env.DB.prepare('INSERT INTO notas (lead_id, ts, texto) SELECT id, ?, ? FROM leads WHERE id = ?').bind(t, texto, id));
   try {
-    const [u] = await env.DB.batch(ops);
+    const res = await env.DB.batch(ops);
+    const u = res[ops.length - notas.length - 1];
     if (!u.meta.changes) return erro('Lead não encontrado.', 404);
   } catch (err) {
     if (/UNIQUE/.test(String(err))) return erro('Já existe outro lead com esse telefone.', 409);
