@@ -85,12 +85,23 @@ t('delete -> then 404', r.status === 404, r.status);
 // Funnel: touches advance the cadence, stage changes are logged, lost needs a reason, opt-out blocks touches.
 const dia = (n) => new Date(Date.now() - 10800e3 + n * 86400e3).toISOString().slice(0, 10);
 const patch = (id, body) => req(`/api/painel/leads/${id}`, { method: 'PATCH', headers: C, body: JSON.stringify(body) });
-r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Oficina Teste', telefone: '32988880000', origem: 'prospeccao', servico: 'site', pontos: 80 }) });
+r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Oficina Teste', telefone: '32988880000', origem: 'prospeccao', servico: 'site',
+  segmento: 'Oficina mecânica', situacao_site: 'sem_site', nota_google: '4,8', avaliacoes: 1200, site: 'https://exemplo.com.br' }) });
 const p = (await r.json()).id;
-r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'X', pontos: 101 }) });
-t('priority above 100 -> 400', r.status === 400, r.status);
-r = await patch(p, { toque: true });
 let L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('profile stored and priority computed with reasons', L.lead.segmento === 'Oficina mecânica' && L.lead.nota_google === 4.8 && L.lead.pontos === 55
+  && L.lead.temperatura === 'frio' && L.lead.motivos.some(([t, n]) => t === 'Não tem site' && n === 25), JSON.stringify(L.lead));
+t('list carries the computed priority', (await (await req('/api/painel/leads', { headers: C })).json()).leads.find(l => l.id === p)?.pontos === 55);
+for (const [k, v] of [['situacao_site', 'otimo'], ['nota_google', '6'], ['avaliacoes', -1], ['site', 'javascript:alert(1)'], ['toques', 'x']]) {
+  r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'X', [k]: v }) });
+  t(`invalid ${k} -> 400`, r.status === 400, r.status);
+}
+r = await patch(p, { ultima_resposta: Math.floor(Date.now() / 1000) - 3600, respondeu: Math.floor(Date.now() / 1000) - 3600, ultima_interacao: Math.floor(Date.now() / 1000) - 3600 });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('a fresh reply waiting for us makes it hot and raises the score', r.status === 200 && L.lead.temperatura === 'quente' && L.lead.esperando === true && L.lead.pontos === 55 + 12 + 8, JSON.stringify(L.lead.motivos));
+await patch(p, { ultima_resposta: null, respondeu: null, ultima_interacao: null });
+r = await patch(p, { toque: true });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
 t('touch 1: stage novo -> contato, follow-up in 3 days', r.status === 200 && L.lead.etapa === 'contato' && L.lead.toques === 1 && L.lead.proximo === dia(3), JSON.stringify(L.lead));
 t('touch and stage change are logged as notes', L.notas.some(n => n.texto.startsWith('Contato 1')) && L.notas.some(n => n.texto.startsWith('Etapa: Novo → Primeiro contato')), JSON.stringify(L.notas));
 await patch(p, { toque: true });
@@ -111,7 +122,7 @@ await patch(p, { proximo: dia(-1) });
 r = await patch(p, { optout: true });
 L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
 t('opt-out: closed as lost with reason, no follow-up', L.lead.optout === 1 && L.lead.etapa === 'perdido' && L.lead.motivo && L.lead.proximo === null, JSON.stringify(L.lead));
-t('opt-out keeps only name, number and date (history cleared)', L.lead.optout_em > 0 && L.notas.length === 2 && L.notas.every(n => /não receber|Etapa:/.test(n.texto)), JSON.stringify(L.notas));
+t('opt-out keeps only name, number and date (history cleared)', L.lead.optout_em > 0 && L.lead.segmento === null && L.lead.avaliacoes === null && L.notas.length === 2 && L.notas.every(n => /não receber|Etapa:/.test(n.texto)), JSON.stringify(L.notas));
 r = await patch(p, { toque: true });
 t('touch on opted-out lead -> 409', r.status === 409, r.status);
 r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Reimport', telefone: '32988880000', origem: 'prospeccao' }) });

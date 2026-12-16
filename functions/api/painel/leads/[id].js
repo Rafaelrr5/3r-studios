@@ -1,7 +1,7 @@
 // One lead: GET (with notes), PATCH (any field, plus optional `nota` and `toque: true`), DELETE.
 // PATCH also keeps the funnel honest: a touch advances the follow-up cadence, a stage change and an
 // opt-out are logged as notes, a lost lead needs a reason, and an opted-out lead can't get a touch.
-import { json, erro, agora, lerLead, hojeBR, CADENCIA, RESPONDEU, ETAPA_NOME } from '../../../../lib/painel.js';
+import { json, erro, agora, lerLead, hojeBR, CADENCIA, RESPONDEU, ETAPA_NOME, pontuar } from '../../../../lib/painel.js';
 
 const idDe = (params) => (/^\d{1,12}$/.test(params.id) ? +params.id : null);
 
@@ -10,7 +10,7 @@ export async function onRequestGet({ params, env }) {
   const lead = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(id).first();
   if (!lead) return erro('Lead não encontrado.', 404);
   const { results } = await env.DB.prepare('SELECT id, ts, texto FROM notas WHERE lead_id = ? ORDER BY ts DESC, id DESC').bind(id).all();
-  return json({ lead, notas: results });
+  return json({ lead: { ...lead, ...pontuar(lead) }, notas: results });
 }
 
 export async function onRequestPatch({ params, request, env }) {
@@ -43,6 +43,8 @@ export async function onRequestPatch({ params, request, env }) {
     campos.empresa = null;
     campos.servico = null;
     campos.pontos = null;
+    for (const k of ['segmento', 'site', 'situacao_site', 'nota_google', 'avaliacoes', 'endereco', 'respondeu', 'ultima_resposta', 'ultima_interacao']) campos[k] = null;
+    campos.whatsapp_ok = 0;
     ops.push(env.DB.prepare('DELETE FROM notas WHERE lead_id = ?').bind(id));
     if (!('etapa' in campos) && ['novo', 'contato', 'conversa'].includes(antes.etapa)) {
       campos.etapa = 'perdido';

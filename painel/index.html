@@ -85,10 +85,31 @@
         <button type="button" class="btn pri" id="novo">Novo lead</button>
       </div>
       <div class="funil" id="funil" role="group" aria-label="Filtrar por etapa"></div>
-      <label class="busca"><span class="sr">Buscar</span>
-        <input type="search" id="busca" placeholder="Buscar por nome, empresa ou telefone">
-      </label>
+      <div class="ferramentas">
+        <label class="busca"><span class="sr">Buscar</span>
+          <input type="search" id="busca" placeholder="Buscar por nome, segmento, telefone ou anotação">
+        </label>
+        <div class="seg" role="group" aria-label="Visualização">
+          <button type="button" data-vista="lista" aria-pressed="true">Lista</button>
+          <button type="button" data-vista="quadro" aria-pressed="false">Quadro</button>
+        </div>
+      </div>
+      <div class="selects">
+        <label class="sel"><span class="sr">Segmento</span><select id="f-segmento"></select></label>
+        <label class="sel"><span class="sr">Origem</span><select id="f-origem"></select></label>
+        <label class="sel"><span class="sr">Situação do site</span><select id="f-site"></select></label>
+        <label class="sel"><span class="sr">Ordenar por</span><select id="f-ordem">
+          <option value="pontos">Ordenar: maior prioridade</option>
+          <option value="retorno">Ordenar: próximo retorno</option>
+          <option value="recente">Ordenar: conversa mais recente</option>
+          <option value="avaliacoes">Ordenar: mais avaliações no Google</option>
+          <option value="nome">Ordenar: nome (A-Z)</option>
+        </select></label>
+      </div>
+      <div class="rapidos" id="rapidos" role="group" aria-label="Filtros rápidos"></div>
+      <p class="resultado" id="resultado" aria-live="polite"></p>
       <ul class="leads" id="leads"></ul>
+      <div class="quadro" id="quadro" hidden></div>
     </section>
   </main>
 </div>
@@ -96,6 +117,7 @@
 <dialog id="ficha" aria-labelledby="ficha-h">
   <form id="form-lead" method="dialog">
     <div class="fh"><h2 id="ficha-h">Lead</h2><button type="button" class="x" id="fechar" aria-label="Fechar">×</button></div>
+    <div class="placar" id="placar" hidden></div>
     <div class="campos">
       <label>Nome <input name="nome" required maxlength="120"></label>
       <label>Empresa <input name="empresa" maxlength="120"></label>
@@ -106,9 +128,20 @@
       <label>Interesse <select name="servico"></select></label>
       <label>Valor (R$) <input name="valor" inputmode="decimal" placeholder="0,00"></label>
       <label>Próximo contato <input name="proximo" type="date"></label>
-      <label>Prioridade (0 a 100) <input name="pontos" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
       <label>Motivo da perda <input name="motivo" maxlength="200" placeholder="Sem resposta, preço, fez com outro..."></label>
     </div>
+    <details class="perfil">
+      <summary>Dados do negócio</summary>
+      <div class="campos">
+        <label>Segmento <input name="segmento" maxlength="80" placeholder="Chaveiro, oficina, clínica..."></label>
+        <label>Site ou link atual <input name="site" type="url" maxlength="300" placeholder="https://"></label>
+        <label>Situação do site <select name="situacao_site"></select></label>
+        <label>Nota no Google <input name="nota_google" inputmode="decimal" placeholder="4,8"></label>
+        <label>Avaliações no Google <input name="avaliacoes" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>Endereço <input name="endereco" maxlength="200"></label>
+      </div>
+    </details>
+    <label class="check ok"><input type="checkbox" name="whatsapp_ok"> Autorizou receber mensagem no WhatsApp</label>
     <label class="check"><input type="checkbox" name="optout"> Não contatar mais (pediu para sair)</label>
     <label class="cheia">Nova anotação <textarea name="nota" rows="3" maxlength="4000" placeholder="O que foi conversado, próximo passo..."></textarea></label>
     <p class="msg" id="msg-lead" role="alert"></p>

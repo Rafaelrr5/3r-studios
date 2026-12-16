@@ -1,6 +1,6 @@
 // Leads: GET list (?q= text, ?etapa=), POST create. A POST whose phone already exists does not
 // duplicate the lead: it appends the note (if any) to the existing one and answers { id, existente: true }.
-import { json, erro, agora, lerLead, ETAPAS } from '../../../lib/painel.js';
+import { json, erro, agora, lerLead, ETAPAS, pontuar } from '../../../lib/painel.js';
 
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url).searchParams;
@@ -15,9 +15,10 @@ export async function onRequestGet({ request, env }) {
   }
   const sql = `SELECT l.*, (SELECT texto FROM notas WHERE lead_id = l.id ORDER BY ts DESC, id DESC LIMIT 1) AS ultima_nota
     FROM leads l ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-    ORDER BY (proximo IS NULL), proximo, COALESCE(pontos, -1) DESC, atualizado DESC LIMIT 500`;
+    ORDER BY (proximo IS NULL), proximo, atualizado DESC LIMIT 2000`;
   const { results } = await env.DB.prepare(sql).bind(...args).all();
-  return json({ leads: results });
+  const t = agora();
+  return json({ leads: results.map(l => ({ ...l, ...pontuar(l, t) })) });
 }
 
 export async function onRequestPost({ request, env }) {
