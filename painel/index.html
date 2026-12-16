@@ -106,11 +106,15 @@
       <label>Interesse <select name="servico"></select></label>
       <label>Valor (R$) <input name="valor" inputmode="decimal" placeholder="0,00"></label>
       <label>Próximo contato <input name="proximo" type="date"></label>
+      <label>Prioridade (0 a 100) <input name="pontos" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+      <label>Motivo da perda <input name="motivo" maxlength="200" placeholder="Sem resposta, preço, fez com outro..."></label>
     </div>
+    <label class="check"><input type="checkbox" name="optout"> Não contatar mais (pediu para sair)</label>
     <label class="cheia">Nova anotação <textarea name="nota" rows="3" maxlength="4000" placeholder="O que foi conversado, próximo passo..."></textarea></label>
     <p class="msg" id="msg-lead" role="alert"></p>
     <div class="acoes">
       <button type="submit" class="btn pri" id="salvar">Salvar</button>
+      <button type="button" class="btn" id="toque" hidden title="Anota que você mandou uma mensagem e marca o próximo retorno (3 dias, depois 7)">Registrei o 1º contato</button>
       <a class="btn" id="zap" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
       <button type="button" class="btn perigo" id="apagar" hidden>Apagar</button>
     </div>

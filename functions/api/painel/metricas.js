@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   const CONTATO = "tipo IN ('whatsapp','email')";
   const fonte = "COALESCE(utm_source, origem, 'direto')";
   const hoje = new Date(Date.now() - 10800e3).toISOString().slice(0, 10);
-  const [tot, porDia, paginas, fontes, botoes, aparelhos, campanhas, etapas, followups] = await env.DB.batch([
+  const [tot, porDia, paginas, fontes, botoes, aparelhos, campanhas, etapas, followups, prosp] = await env.DB.batch([
     q(`SELECT SUM(tipo='view') AS visitas, SUM(${CONTATO}) AS contatos, SUM(tipo='whatsapp') AS whatsapp FROM eventos WHERE ts >= ?`),
     q(`SELECT ${DIA} AS dia, SUM(tipo='view') AS visitas, SUM(${CONTATO}) AS contatos FROM eventos WHERE ts >= ? GROUP BY dia ORDER BY dia`),
     q(`SELECT pagina, SUM(tipo='view') AS visitas, SUM(${CONTATO}) AS contatos FROM eventos WHERE ts >= ? GROUP BY pagina ORDER BY visitas DESC LIMIT 12`),
@@ -19,7 +19,10 @@ export async function onRequestGet({ request, env }) {
     q(`SELECT aparelho, SUM(tipo='view') AS visitas FROM eventos WHERE ts >= ? GROUP BY aparelho`),
     q(`SELECT utm_campaign AS campanha, utm_source AS fonte, SUM(tipo='view') AS visitas, SUM(${CONTATO}) AS contatos FROM eventos WHERE ts >= ? AND utm_campaign IS NOT NULL GROUP BY campanha, fonte ORDER BY visitas DESC LIMIT 12`),
     env.DB.prepare('SELECT etapa, COUNT(*) AS n, SUM(valor) AS valor FROM leads GROUP BY etapa'),
-    env.DB.prepare("SELECT id, nome, empresa, telefone, etapa, proximo FROM leads WHERE proximo IS NOT NULL AND proximo <= ? AND etapa NOT IN ('fechado','perdido') ORDER BY proximo LIMIT 20").bind(hoje),
+    env.DB.prepare("SELECT id, nome, empresa, telefone, etapa, proximo FROM leads WHERE proximo IS NOT NULL AND proximo <= ? AND etapa NOT IN ('fechado','perdido') AND optout = 0 ORDER BY proximo LIMIT 20").bind(hoje),
+    // Outreach since the start (small numbers; a window would hide them): touched, answered, opted out, still to contact.
+    env.DB.prepare(`SELECT COALESCE(SUM(toques > 0), 0) AS abordados, COALESCE(SUM(toques > 0 AND respondeu IS NOT NULL), 0) AS responderam,
+      COALESCE(SUM(optout), 0) AS sairam, COALESCE(SUM(toques = 0 AND etapa = 'novo' AND optout = 0 AND origem = 'prospeccao'), 0) AS a_abordar FROM leads`),
   ]);
   const t = tot.results[0] || {};
   const pipeline = Object.fromEntries(ETAPAS.map(e => [e, { n: 0, valor: 0 }]));
@@ -27,6 +30,6 @@ export async function onRequestGet({ request, env }) {
   return json({
     dias, visitas: t.visitas || 0, contatos: t.contatos || 0, whatsapp: t.whatsapp || 0,
     porDia: porDia.results, paginas: paginas.results, fontes: fontes.results, botoes: botoes.results,
-    aparelhos: aparelhos.results, campanhas: campanhas.results, pipeline, followups: followups.results, hoje,
+    aparelhos: aparelhos.results, campanhas: campanhas.results, pipeline, followups: followups.results, prospeccao: prosp.results[0], hoje,
   });
 }

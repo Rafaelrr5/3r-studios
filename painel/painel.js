@@ -1,9 +1,19 @@
 // Private panel: site numbers and the lead pipeline. Talks only to /api/painel/* (session cookie).
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
-  const ETAPAS = { novo: 'Novo', contato: 'Primeiro contato', conversa: 'Em conversa', proposta: 'Proposta enviada', fechado: 'Fechado', perdido: 'Perdido' };
-  const ORIGENS = { site: 'Site', whatsapp: 'WhatsApp', prospeccao: 'Prospecção', indicacao: 'Indicação', instagram: 'Instagram', outro: 'Outro' };
-  const SERVICOS = { '': '—', site: 'Site', automacao: 'Atendimento automático', agente: 'Agente de IA', app: 'Aplicativo', video: 'Vídeo / anúncio', outro: 'Outro' };
+  const ETAPAS = { novo: 'Novo', contato: 'Primeiro contato', conversa: 'Em conversa', proposta: 'Proposta enviada', pausado: 'Para depois', fechado: 'Fechado', perdido: 'Perdido' };
+  // What must be true to be in each stage (shown as the stage button's tooltip).
+  const CRITERIO = {
+    novo: 'Chegou pelo site ou está na lista de prospecção, ainda sem mensagem nossa.',
+    contato: 'Mandamos a primeira mensagem e ainda não houve resposta.',
+    conversa: 'Respondeu. Entendendo necessidade, quem decide, verba e prazo.',
+    proposta: 'Recebeu orçamento com escopo, preço e data de retorno.',
+    pausado: '"Agora não" de verdade, com data para rever.',
+    fechado: 'Aceitou por escrito ou pagou o sinal.',
+    perdido: 'Encerrado, com o motivo anotado.',
+  };
+  const ORIGENS = { site: 'Site', whatsapp: 'WhatsApp', prospeccao: 'Prospecção', indicacao: 'Indicação', instagram: 'Instagram', rede: 'Rede pessoal', outro: 'Outro' };
+  const SERVICOS = { '': '—', site: 'Site', automacao: 'Atendimento automático', agente: 'Agente de IA', app: 'Aplicativo', sistema: 'Sistema sob medida', video: 'Vídeo / anúncio', outro: 'Outro' };
   const num = new Intl.NumberFormat('pt-BR');
   const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,11 +79,13 @@
     let m;
     try { m = await api('metricas?dias=' + dias); } catch (err) { $('#kpis').innerHTML = `<p class="msg">${esc(err.message)}</p>`; return; }
     const abertos = ['novo', 'contato', 'conversa', 'proposta'].reduce((s, e) => s + m.pipeline[e].n, 0);
+    const pr = m.prospeccao || { abordados: 0, responderam: 0, a_abordar: 0 };
     $('#kpis').innerHTML = [
       ['Visitas', num.format(m.visitas), `últimos ${m.dias} dias`],
       ['Contatos pelo site', num.format(m.contatos), `${num.format(m.whatsapp)} pelo WhatsApp`],
       ['Visitas que viram contato', pct(m.contatos, m.visitas), 'cliques ÷ visitas'],
       ['Leads em aberto', num.format(abertos), m.pipeline.proposta.valor ? `${brl.format(m.pipeline.proposta.valor / 100)} em proposta` : `${m.pipeline.fechado.n} fechados`],
+      ['Respostas da prospecção', pct(pr.responderam, pr.abordados), `${num.format(pr.responderam)} de ${num.format(pr.abordados)} abordados · ${num.format(pr.a_abordar)} na fila`],
     ].map(([t, v, s]) => `<div class="kpi"><p class="kt">${t}</p><p class="kv">${v}</p><p class="ks">${s}</p></div>`).join('');
     grafico(m.porDia);
     const conv = l => `${num.format(l.contatos)} <small>(${pct(l.contatos, l.visitas)})</small>`;
@@ -128,12 +140,12 @@
     } catch (err) { $('#leads').innerHTML = `<li class="msg">${esc(err.message)}</li>`; return; }
     const cont = {}; for (const l of todos.leads) cont[l.etapa] = (cont[l.etapa] || 0) + 1;
     $('#funil').innerHTML = [['', 'Todos', todos.leads.length], ...Object.entries(ETAPAS).map(([k, t]) => [k, t, cont[k] || 0])]
-      .map(([k, t, n]) => `<button type="button" data-etapa="${k}" aria-pressed="${k === filtro}" class="et-${k || 'todos'}">${t} <b>${n}</b></button>`).join('');
+      .map(([k, t, n]) => `<button type="button" data-etapa="${k}" aria-pressed="${k === filtro}" class="et-${k || 'todos'}"${CRITERIO[k] ? ` title="${esc(CRITERIO[k])}"` : ''}>${t} <b>${n}</b></button>`).join('');
     const h = hoje();
     $('#leads').innerHTML = !lista.leads.length ? '<li class="vazio">Nenhum lead aqui ainda.</li>' : lista.leads.map(l => `
       <li><button type="button" class="lead" data-id="${l.id}">
-        <span class="ln1"><b>${esc(l.nome)}</b>${l.empresa ? `<span class="emp">${esc(l.empresa)}</span>` : ''}<span class="tag et-${l.etapa}">${ETAPAS[l.etapa]}</span></span>
-        <span class="ln2">${l.telefone ? `<span>${esc(fone(l.telefone))}</span>` : ''}<span>${ORIGENS[l.origem] || ''}</span>${l.servico ? `<span>${SERVICOS[l.servico]}</span>` : ''}${l.valor ? `<span>${brl.format(l.valor / 100)}</span>` : ''}${l.proximo ? `<span class="${l.proximo < h ? 'atraso' : l.proximo === h ? 'hoje' : ''}">Retorno ${dataBR(l.proximo)}</span>` : ''}</span>
+        <span class="ln1"><b>${esc(l.nome)}</b>${l.empresa ? `<span class="emp">${esc(l.empresa)}</span>` : ''}${l.optout ? '<span class="tag sair">Não contatar</span>' : ''}<span class="tag et-${l.etapa}">${ETAPAS[l.etapa]}</span></span>
+        <span class="ln2">${l.pontos != null ? `<span class="pts" title="Prioridade de 0 a 100">Prioridade ${l.pontos}</span>` : ''}${l.telefone ? `<span>${esc(fone(l.telefone))}</span>` : ''}<span>${ORIGENS[l.origem] || ''}</span>${l.servico ? `<span>${SERVICOS[l.servico]}</span>` : ''}${l.valor ? `<span>${brl.format(l.valor / 100)}</span>` : ''}${l.toques ? `<span>${l.toques} ${l.toques === 1 ? 'contato' : 'contatos'}</span>` : ''}${l.proximo ? `<span class="${l.proximo < h ? 'atraso' : l.proximo === h ? 'hoje' : ''}">Retorno ${dataBR(l.proximo)}</span>` : ''}</span>
         ${l.ultima_nota ? `<span class="ln3">${esc(l.ultima_nota.slice(0, 140))}</span>` : ''}
       </button></li>`).join('');
   }
@@ -150,17 +162,23 @@
     atual = id || null;
     form.reset(); $('#msg-lead').textContent = ''; $('#historico').innerHTML = '';
     $('#ficha-h').textContent = id ? 'Lead' : 'Novo lead';
-    $('#apagar').hidden = !id; $('#zap').hidden = true;
+    $('#apagar').hidden = !id; $('#zap').hidden = true; $('#toque').hidden = true;
     if (id) {
       let d;
       try { d = await api('leads/' + id); } catch (err) { alert(err.message); return; }
       const l = d.lead;
-      for (const k of ['nome', 'empresa', 'email', 'etapa', 'origem', 'proximo']) form[k].value = l[k] ?? '';
+      for (const k of ['nome', 'empresa', 'email', 'etapa', 'origem', 'proximo', 'motivo']) form[k].value = l[k] ?? '';
       form.servico.value = l.servico || '';
+      form.pontos.value = l.pontos ?? '';
+      form.optout.checked = !!l.optout;
       form.telefone.value = fone(l.telefone);
       form.valor.value = l.valor ? (l.valor / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '';
       $('#ficha-h').textContent = l.nome;
-      if (l.telefone) { $('#zap').href = zap(l.telefone); $('#zap').hidden = false; }
+      if (l.telefone && !l.optout) { $('#zap').href = zap(l.telefone); $('#zap').hidden = false; }
+      if (!l.optout && !['fechado', 'perdido'].includes(l.etapa)) {
+        $('#toque').hidden = false;
+        $('#toque').textContent = l.toques ? `Registrei o ${l.toques + 1}º contato` : 'Registrei o 1º contato';
+      }
       $('#historico').innerHTML = d.notas.map(n => `<li><time>${new Date(n.ts * 1000).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</time><p>${esc(n.texto)}</p></li>`).join('');
     }
     if (!dlg.open) dlg.showModal();
@@ -173,7 +191,7 @@
     const f = Object.fromEntries(new FormData(form));
     const valor = f.valor.trim() ? Math.round(parseFloat(f.valor.replace(/\./g, '').replace(',', '.')) * 100) : null;
     if (f.valor.trim() && !Number.isFinite(valor)) { $('#msg-lead').textContent = 'Valor inválido. Use por exemplo 1.500,00'; return; }
-    const body = { ...f, valor };
+    const body = { ...f, valor, optout: form.optout.checked };
     $('#salvar').disabled = true;
     try {
       if (atual) await api('leads/' + atual, { method: 'PATCH', body: JSON.stringify(body) });
@@ -184,6 +202,17 @@
       dlg.close(); carregar();
     } catch (err) { $('#msg-lead').textContent = err.message; }
     finally { $('#salvar').disabled = false; }
+  });
+  $('#toque').addEventListener('click', async () => {
+    if (!atual) return;
+    const nota = form.nota.value.trim();
+    $('#toque').disabled = true;
+    try {
+      await api('leads/' + atual, { method: 'PATCH', body: JSON.stringify({ toque: true, ...(nota ? { nota } : {}) }) });
+      await abrir(atual);
+      carregar();
+    } catch (err) { $('#msg-lead').textContent = err.message; }
+    finally { $('#toque').disabled = false; }
   });
   $('#apagar').addEventListener('click', async () => {
     if (!atual || !confirm('Apagar este lead e todas as anotações?')) return;

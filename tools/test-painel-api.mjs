@@ -53,6 +53,12 @@ const dup = await r.json();
 t('token upsert by phone: no duplicate', dup.existente === true && dup.id === novo.id, JSON.stringify(dup));
 r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Mesmo, digitado com DDI', telefone: '+55 32 99999-0000' }) });
 t('phone with/without country code is the same lead', (await r.json()).id === novo.id);
+r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Pelo WhatsApp', telefone: '553299990000' }) });
+t('WhatsApp ID without the leading 9 is the same lead', (await r.json()).id === novo.id);
+r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Fixo', telefone: '(32) 3215-0000' }) });
+const fixo = await r.json();
+t('landline keeps 8 digits (no 9 added)', r.status === 201 && (await (await req(`/api/painel/leads/${fixo.id}`, { headers: C })).json()).lead.telefone === '553232150000');
+await req(`/api/painel/leads/${fixo.id}`, { method: 'DELETE', headers: C });
 r = await req(`/api/painel/leads/${novo.id}`, { headers: C });
 const d = await r.json();
 t('lead has 2 notes, newest first', d.notas.length === 2 && d.notas[0].texto.startsWith('Mandou'), JSON.stringify(d.notas));
@@ -72,6 +78,44 @@ t('pipeline + overdue follow-up', m2.pipeline.proposta.n >= 1 && m2.pipeline.pro
 r = await req(`/api/painel/leads/${novo.id}`, { method: 'DELETE', headers: C });
 r = await req(`/api/painel/leads/${novo.id}`, { headers: C });
 t('delete -> then 404', r.status === 404, r.status);
+
+// Funnel: touches advance the cadence, stage changes are logged, lost needs a reason, opt-out blocks touches.
+const dia = (n) => new Date(Date.now() - 10800e3 + n * 86400e3).toISOString().slice(0, 10);
+const patch = (id, body) => req(`/api/painel/leads/${id}`, { method: 'PATCH', headers: C, body: JSON.stringify(body) });
+r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Oficina Teste', telefone: '32988880000', origem: 'prospeccao', servico: 'site', pontos: 80 }) });
+const p = (await r.json()).id;
+r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'X', pontos: 101 }) });
+t('priority above 100 -> 400', r.status === 400, r.status);
+r = await patch(p, { toque: true });
+let L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('touch 1: stage novo -> contato, follow-up in 3 days', r.status === 200 && L.lead.etapa === 'contato' && L.lead.toques === 1 && L.lead.proximo === dia(3), JSON.stringify(L.lead));
+t('touch and stage change are logged as notes', L.notas.some(n => n.texto.startsWith('Contato 1')) && L.notas.some(n => n.texto.startsWith('Etapa: Novo → Primeiro contato')), JSON.stringify(L.notas));
+await patch(p, { toque: true });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('touch 2: follow-up in 7 days', L.lead.toques === 2 && L.lead.proximo === dia(7), JSON.stringify(L.lead));
+await patch(p, { toque: true });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('touch 3: no more follow-up', L.lead.toques === 3 && L.lead.proximo === null, JSON.stringify(L.lead));
+r = await patch(p, { etapa: 'perdido' });
+t('lost without a reason -> 400', r.status === 400, r.status);
+r = await patch(p, { etapa: 'conversa' });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('reply stamps respondeu', r.status === 200 && L.lead.respondeu > 0, JSON.stringify(L.lead));
+r = await req('/api/painel/metricas?dias=7', { headers: C });
+let pr = (await r.json()).prospeccao;
+t('outreach reply rate counts the answer', pr.abordados >= 1 && pr.responderam >= 1, JSON.stringify(pr));
+await patch(p, { proximo: dia(-1) });
+r = await patch(p, { optout: true });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('opt-out: closed as lost with reason, no follow-up', L.lead.optout === 1 && L.lead.etapa === 'perdido' && L.lead.motivo && L.lead.proximo === null, JSON.stringify(L.lead));
+r = await patch(p, { toque: true });
+t('touch on opted-out lead -> 409', r.status === 409, r.status);
+r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Reimport', telefone: '32988880000', origem: 'prospeccao' }) });
+L = (await (await req(`/api/painel/leads/${p}`, { headers: C })).json());
+t('re-import by phone keeps the opt-out', (await r.json()).existente === true && L.lead.optout === 1);
+r = await req('/api/painel/metricas?dias=7', { headers: C });
+t('opted-out lead is not in follow-ups', !(await r.json()).followups.some(f => f.id === p));
+await req(`/api/painel/leads/${p}`, { method: 'DELETE', headers: C });
 
 // Pre-panel snapshots: private, and shaped as { cloudflare, google } (each null when not loaded).
 r = await fetch(base + '/api/painel/historico');

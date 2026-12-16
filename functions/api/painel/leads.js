@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
   }
   const sql = `SELECT l.*, (SELECT texto FROM notas WHERE lead_id = l.id ORDER BY ts DESC, id DESC LIMIT 1) AS ultima_nota
     FROM leads l ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-    ORDER BY (proximo IS NULL), proximo, atualizado DESC LIMIT 500`;
+    ORDER BY (proximo IS NULL), proximo, COALESCE(pontos, -1) DESC, atualizado DESC LIMIT 500`;
   const { results } = await env.DB.prepare(sql).bind(...args).all();
   return json({ leads: results });
 }

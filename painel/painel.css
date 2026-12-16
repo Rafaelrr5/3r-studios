@@ -104,6 +104,10 @@ td small, .lead small { color: var(--mute); }
 .tag.et-proposta { background: #d6fbf3; color: var(--teal-ink); }
 .tag.et-fechado { background: var(--ink); color: #fff; }
 .tag.et-perdido { background: #f3dcda; color: var(--red); }
+.tag.et-pausado { background: #fff; border: 1px dashed var(--mute); color: var(--mute); }
+.tag.sair { background: #f3dcda; color: var(--red); }
+.tag.sair + .tag { margin-left: 0; }
+.pts { color: var(--ink); font-weight: 600; }
 
 /* lead dialog */
 dialog { margin: auto; width: min(680px, calc(100% - 1.5rem)); max-height: calc(100svh - 1.5rem); border: 0; border-radius: 16px; padding: 0; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
@@ -113,6 +117,8 @@ dialog form { padding: 1.25rem 1.4rem 1.5rem; display: grid; gap: .9rem; }
 .x { border: 0; background: none; font-size: 1.8rem; line-height: 1; width: 44px; height: 44px; cursor: pointer; border-radius: 50%; }
 .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: .7rem; }
 .campos label, .cheia { display: grid; gap: .25rem; font-size: .9rem; color: var(--mute); }
+.check { display: flex; align-items: center; gap: .5rem; font-size: .95rem; min-height: 44px; cursor: pointer; }
+.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--red); }
 .acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
 .historico { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; border-top: 1px solid var(--line); padding-top: .9rem; }
 .historico:empty { display: none; }
