@@ -33,7 +33,8 @@
   // ---------- Google OAuth session ----------
   function mostrar(logado) {
     $('#entrar').hidden = logado; $('#app').hidden = !logado;
-    if (logado) carregar();
+    // This device is the owner's: the public site stops counting its visits and clicks (see site.js).
+    if (logado) { try { localStorage.setItem('3r-nao-contar', '1'); } catch (e) { /* storage blocked */ } carregar(); }
   }
   const msgLogin = new URLSearchParams(location.search).get('erro');
   if (msgLogin) $('#msg-entrar').textContent = 'Não foi possível entrar. Tente novamente com a conta autorizada.';

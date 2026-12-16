@@ -1,3 +1,7 @@
+# Addresses people guess for the private panel.
+/admin /painel/ 301
+/adm /painel/ 301
+/crm /painel/ 301
 # Old portfolio address: its content is now the home page.
 /portfolio /#trabalhos 301
 /portfolio.html /#trabalhos 301

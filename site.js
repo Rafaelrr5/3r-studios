@@ -262,8 +262,18 @@ ${isPT() ? '<label class="tog">Tradutor de Libras (VLibras) <input type="checkbo
     const [us, um, uc] = JSON.parse(sessionStorage.getItem('3r-utm') || '[]');
     camp = { us, um, uc };
   } catch (e) { /* storage blocked: count without campaign */ }
+  // The owner's own browsing is not counted: the panel marks the device after login, and the address
+  // ending in #nao-contar marks a device where he never logs in (Instagram's in-app browser); #contar undoes it.
+  // The missing-page screen is not a visit either.
+  let mine = false;
+  try {
+    if (location.hash === '#nao-contar') localStorage.setItem('3r-nao-contar', '1');
+    else if (location.hash === '#contar') localStorage.removeItem('3r-nao-contar');
+    mine = localStorage.getItem('3r-nao-contar') === '1';
+  } catch (e) { /* storage blocked: count as usual */ }
+  const missing = !!document.querySelector('meta[name="robots"][content="noindex"]') && /não encontrada|not found/i.test(document.title);
   function count(t, b, first) {
-    if (!navigator.sendBeacon) return;
+    if (!navigator.sendBeacon || mine || missing) return;
     const body = { t, p: location.pathname, l: root.lang, d: matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador', us: camp.us, um: camp.um, uc: camp.uc };
     if (b) body.b = b;
     if (first && document.referrer) body.r = document.referrer;

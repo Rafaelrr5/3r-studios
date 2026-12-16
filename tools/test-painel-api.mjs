@@ -43,6 +43,9 @@ const m = await r.json();
 t('metrics counts view + click', m.visitas >= 1 && m.whatsapp >= 1, JSON.stringify(m).slice(0, 200));
 t('utm lowercased as source', m.fontes.some(f => f.fonte === 'instagram'), JSON.stringify(m.fontes));
 t('referrer host only', !JSON.stringify(m).includes('search?q'));
+r = await req('/api/e', { method: 'POST', headers: { ...ua, ...C }, body: JSON.stringify({ t: 'view', p: '/teste-do-dono', d: 'computador' }) });
+const mDono = await (await req('/api/painel/metricas?dias=7', { headers: C })).json();
+t('owner/automation visit -> 204, not counted', r.status === 204 && mDono.visitas === m.visitas, `${r.status} ${m.visitas}->${mDono.visitas}`);
 
 // CRM
 r = await req('/api/painel/leads', { method: 'POST', headers: C, body: JSON.stringify({ nome: 'Padaria Teste', telefone: '(32) 99999-0000', origem: 'site', servico: 'site', valor: 150000, proximo: '2026-12-01', nota: 'Pediu orçamento' }) });

@@ -1,5 +1,7 @@
 // Public, cookieless event counter for the site (sent by site.js with sendBeacon).
 // Stores no IP, cookie or identifier: one row per page view or contact click.
+import { autorizado } from '../../lib/painel.js';
+
 const TIPOS = new Set(['view', 'whatsapp', 'email']);
 const ROBO = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp|telegram|curl|wget|python|axios|node-fetch/i;
 const cut = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
@@ -7,6 +9,8 @@ const cut = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) 
 export async function onRequestPost({ request, env }) {
   const nada = new Response(null, { status: 204 });
   if (ROBO.test(request.headers.get('user-agent') || '')) return nada;
+  // The owner (panel session cookie) and the automation token are tests, not visitors.
+  if (await autorizado(request, env)) return nada;
   const len = +(request.headers.get('content-length') || 0);
   if (len > 2048) return new Response(null, { status: 413 });
   let b;
