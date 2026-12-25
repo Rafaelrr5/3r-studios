@@ -233,3 +233,9 @@ html:not([lang="pt-BR"]) .doc .sh{display:block}html:not([lang="pt-BR"]) .doc .s
 .doc .qr svg{display:block;width:112px;height:112px;padding:8px;background:#fff;border-radius:6px;border:1px solid var(--line)}
 .doc .qr figcaption{color:var(--mute);font-size:calc(.75rem * var(--s));line-height:1.3;margin-top:6px}
 @media (max-width:860px),(pointer:coarse){.doc .qr{display:none}}
+
+/* Mod page (wpct.html) */
+.doc .lojas{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:none}
+.doc .lojas b{color:var(--fg);font-size:calc(1.125rem * var(--s))}
+.doc .lojas span{color:var(--mute)}
+.doc .foto{display:block;width:100%;height:auto;margin-top:44px;border-radius:12px}

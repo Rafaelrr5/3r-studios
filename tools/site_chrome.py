@@ -55,7 +55,7 @@ JUMP = ('<nav class="jump" aria-label="Atalhos"><a class="up" href="#topo" aria-
         '<a class="down" href="#rodape" aria-label="Ir para o final"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></nav>')
 
 INNER = ('sites.html', 'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'apps.html', 'resenhopolis.html',
-         'sobre.html', 'privacidade.html', 'usar.html', '404.html')
+         'sobre.html', 'privacidade.html', 'usar.html', 'wpct.html', '404.html')
 
 
 def apply_inner(name):

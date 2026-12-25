@@ -19,7 +19,7 @@ SITE = 'https://3rstudios.com.br/'
 LANGS = {'en': ('en', 'English', 'en_US'), 'es': ('es', 'Español', 'es_ES'), 'fr': ('fr', 'Français', 'fr_FR')}
 ALL = [('pt', 'pt-BR', 'Português')] + [(k, v[0], v[1]) for k, v in LANGS.items()]
 PAGES = ('index.html', 'sites.html', 'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'apps.html',
-         'resenhopolis.html', 'sobre.html', 'privacidade.html', 'usar.html', '404.html')
+         'resenhopolis.html', 'sobre.html', 'privacidade.html', 'usar.html', 'wpct.html', '404.html')
 
 TOKEN = re.compile(r'<!--.*?-->|<(script|style|svg)\b.*?</\1\s*>|<[^>]+>|[^<]+', re.S | re.I)
 INLINE = {'a', 'b', 'strong', 'em', 'i', 'span', 'small', 's', 'u', 'code', 'abbr', 'mark', 'q', 'time', 'sup', 'sub', 'kbd'}

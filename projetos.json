@@ -250,6 +250,27 @@
       "codeUrl": "",
       "useProject": true,
       "projectUrl": "./jogar/do-zero-ao-drop/"
+    },
+    {
+      "id": "wpct",
+      "template": "wp",
+      "name": "When Prophecy Comes True",
+      "kind": "product",
+      "tipo": "Jogo",
+      "status": "dev",
+      "platform": "Minecraft · Fabric",
+      "year": "2026",
+      "tagline": "",
+      "description": "",
+      "topics": [
+        "minecraft",
+        "mod",
+        "zumbi"
+      ],
+      "showCode": false,
+      "codeUrl": "",
+      "useProject": true,
+      "projectUrl": "./wpct.html"
     }
   ]
 }

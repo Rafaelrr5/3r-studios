@@ -140,6 +140,7 @@ WORKS = [
     ("img/portfolio/qualmonmovie.webp", "Qual Mon Movie", "Indica filmes com IA.", "App meu", "https://qualmonmovie.netlify.app/"),
 ]
 MORE_WORKS = [
+    ("img/portfolio/wpct.webp", "When Prophecy Comes True", "Mod de zumbi para Minecraft.", "Mod meu", "wpct.html"),
     ("img/portfolio/do-zero-ao-drop.webp", "Do Zero ao Drop", "Aprenda a ser DJ, em 3D.", "Jogo meu", "jogar/do-zero-ao-drop/"),
     ("img/portfolio/blinkninja.webp", "BlinkNinja", "Desvie, colete, bata recordes.", "Jogo meu", "jogar/blinkninja/"),
     ("img/portfolio/arrumadinho.webp", "Arrumadinho", "Jogo de arrumar a casa.", "Jogo meu", "jogar/arrumadinho/"),

@@ -109,7 +109,7 @@ t("count hints follow the number of projects in all four languages", () => {
 });
 
 t("safe site-relative destinations and browser-only projects", () => {
-  for (const u of ["./usar.html#extrato-claro", "./usar.html#claude-autosend", "./jogar/arrumadinho/", "./jogar/caca-varal/", "./jogar/do-zero-ao-drop/"]) assert.equal(P.safeUrl(u), u);
+  for (const u of ["./usar.html#extrato-claro", "./usar.html#claude-autosend", "./jogar/arrumadinho/", "./jogar/caca-varal/", "./jogar/do-zero-ao-drop/", "./wpct.html"]) assert.equal(P.safeUrl(u), u);
   for (const u of ["./../private", "./x/../secret", "./x/../../secret", "./x/%2e%2e/private", "./x//evil", "./x/..", "./x\\\\evil", "/private", "//evil.example", "./usar.html#<svg>"]) assert.equal(P.safeUrl(u), "", u);
   for (const id of ["qual-mon-movie", "blinkninja", "arrumadinho", "caca-varal", "do-zero-ao-drop"]) {
     const p = catalog.projects.find(p => p.id === id);
@@ -120,7 +120,7 @@ t("safe site-relative destinations and browser-only projects", () => {
 });
 
 t("new products have four-language copy and art", () => {
-  for (const tpl of ["qm", "bn", "ar", "vv", "dz"]) {
+  for (const tpl of ["qm", "bn", "ar", "vv", "dz", "wp"]) {
     for (const L of Object.values(I18N)) { assert.ok(L[tpl + "ln"]); assert.ok(L[tpl + "bd"]); }
     const p = catalog.projects.find(p => p.template === tpl);
     const card = P.render(doc, {projects:[p]}, I18N)[0];
@@ -166,7 +166,7 @@ t("every project has one type (tipo) from the fixed set, shown as a chip and fil
   assert.equal(f.buttons[0].textContent, "Todos");
   assert.equal(f.buttons[0].attrs["aria-pressed"], "true");
   const jogo = f.buttons.find(b => b.dataset.t === "jogo");
-  assert.equal(f.pick("jogo"), 4);
+  assert.equal(f.pick("jogo"), 5);
   assert.equal(jogo.attrs["aria-pressed"], "true");
   assert.equal(f.buttons[0].attrs["aria-pressed"], "false");
   assert.ok(plates.every(pl => pl.hidden === (pl.dataset.tipo !== "jogo")));

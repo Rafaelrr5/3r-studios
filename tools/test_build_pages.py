@@ -206,6 +206,18 @@ class PagesBuildTests(unittest.TestCase):
                 self.assertTrue(target.is_file(), (rel, href))
                 self.assertIn(target.suffix, MODULE.FOLDERS['p'], (rel, href))
 
+    def test_mod_stores_turn_into_translated_links(self):
+        import wpct_loja
+        html = (MODULE.ROOT / 'wpct.html').read_text(encoding='utf-8')
+        for store, link in wpct_loja.LINKS.items():
+            html = wpct_loja.turn_on(html, store)
+            self.assertIn(f'href="{link}"', html)
+            self.assertEqual(html, wpct_loja.turn_on(html, store))
+        for lang in I18N.LANGS:
+            tr = I18N.Translator(I18N.load(lang))
+            I18N.translate(html, 'wpct.html', lang, tr.catalog, tr)
+            self.assertEqual((list(tr.missing), tr.bad), ([], []), lang)
+
     def test_real_work_section_never_ships_empty(self):
         html = (Path(__file__).resolve().parent.parent / 'sites.html').read_text(encoding='utf-8')
         html = re.sub(r'<!--.*?-->', '', html, flags=re.S)

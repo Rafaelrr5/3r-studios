@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://3rstudios.com.br/sitemap.xml
+Sitemap: https://3rstudios.com.br/wiki/wpct/sitemap.xml

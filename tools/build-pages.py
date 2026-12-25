@@ -27,6 +27,7 @@ STATIC = (
     'img/portfolio/blinkninja.webp', 'img/portfolio/do-zero-ao-drop.webp', 'img/portfolio/qualmonmovie.webp', 'img/portfolio/arrumadinho.webp',
     'fonts/bricolage-grotesque-latin.woff2', 'fonts/dm-mono-400-latin.woff2', 'fonts/dm-mono-500-latin.woff2',
     'video/sites.mp4', 'video/sites.jpg',
+    'wpct.html', 'img/portfolio/wpct.webp', 'img/portfolio/wpct-cidade.webp',
     'img/hero/caixinha-da-lia.webp', 'img/hero/quintal-das-dalias.webp', 'img/hero/trequim-m.webp',
 )
 # Browser games under jogar/<name>/: index.html plus these (folder, extensions) pairs.
@@ -45,9 +46,10 @@ GAMES = {
 # p/<slug>/: unlisted sales previews of real leads' sites (noindex, linked from nowhere).
 # modelos/<slug>/: complete sample sites of fictional businesses (copied from the preview workshop), linked from sites.html.
 # painel/: the private panel UI (data only through /api/painel/*, which needs the owner's login).
-FOLDERS = {'painel': {'.html', '.css', '.js'}, 'exemplos': {'.html', '.css'}, 'modelos': {'.html', '.css', '.js', '.webp', '.jpg', '.woff2'}, 'p': {'.html', '.css', '.js', '.jpg', '.webp'}, 'img/sites': {'.webp'}, 'img/historia': {'.webp'}}
+# wiki/wpct/: player wiki of the Minecraft mod, generated in its own project (English at the root, pt/ inside).
+FOLDERS = {'wiki': {'.html', '.css', '.js', '.png', '.webp', '.jpg', '.woff2', '.txt', '.xml'}, 'painel': {'.html', '.css', '.js'}, 'exemplos': {'.html', '.css'}, 'modelos': {'.html', '.css', '.js', '.webp', '.jpg', '.woff2'}, 'p': {'.html', '.css', '.js', '.jpg', '.webp'}, 'img/sites': {'.webp'}, 'img/historia': {'.webp'}}
 # Pages listed in sitemap.xml, as served by Cloudflare Pages (extensionless; / is index.html).
-PAGES = ('index.html', 'resenhopolis.html', 'sites.html', 'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'apps.html', 'sobre.html', 'privacidade.html', 'usar.html')
+PAGES = ('index.html', 'resenhopolis.html', 'sites.html', 'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'apps.html', 'sobre.html', 'privacidade.html', 'usar.html', 'wpct.html')
 SITE = 'https://3rstudios.com.br/'
 
 
