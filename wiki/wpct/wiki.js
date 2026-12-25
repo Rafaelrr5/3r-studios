@@ -72,7 +72,8 @@
   }
 
   // who hears you
-  $$('.nm').forEach(box => {
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
+  $$('.nm').forEach(box => idle(() => {
     const cv = $('canvas', box), g = cv.getContext('2d'), out = $('output', box), S = cv.width, span = 340, k = S / span;
     let seed = 20281223;
     const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
@@ -113,11 +114,11 @@
       });
       g.fillStyle = '#00603a'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 9, 0, 7); g.fill(); g.stroke();
     };
-    const set = () => {
+    const set = first => {
       const goal = Math.round(R * weather), n = dead.filter(([x, y]) => Math.hypot(x, y) <= goal).length;
       out.textContent = box.dataset.out.replace('{b}', goal).replace('{n}', n).replace('{t}', dead.length);
       cancelAnimationFrame(raf);
-      if (matchMedia('(prefers-reduced-motion:reduce)').matches) { cur = goal; draw(); return; }
+      if (first === true || matchMedia('(prefers-reduced-motion:reduce)').matches) { cur = goal; draw(); return; }
       const from = cur, t0 = performance.now();
       const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / 450)); cur = from + (goal - from) * (1 - (1 - p) ** 3); draw(); if (p < 1) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
@@ -125,6 +126,6 @@
     const btns = $$('button', box);
     btns.forEach(x => x.onclick = () => { btns.forEach(y => y.setAttribute('aria-pressed', y === x)); R = +x.dataset.r; set(); });
     $$('input[name=w]', box).forEach(i => i.onchange = () => { weather = +i.value; set(); });
-    R = +$('[aria-pressed=true]', box).dataset.r; set();
-  });
+    R = +$('[aria-pressed=true]', box).dataset.r; set(true);
+  }));
 })();
