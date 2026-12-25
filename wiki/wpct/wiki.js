@@ -128,4 +128,31 @@
     $$('input[name=w]', box).forEach(i => i.onchange = () => { weather = +i.value; set(); });
     R = +$('[aria-pressed=true]', box).dataset.r; set(true);
   }));
+
+  // tables wider than the screen scroll with the keyboard too
+  $$('.tw').forEach(t => { if (t.scrollWidth > t.clientWidth) t.tabIndex = 0; });
+
+  // home: the flashlight, the day counter and the finder
+  const dark = $('.dark');
+  if (dark) dark.addEventListener('pointermove', e => {
+    const b = dark.getBoundingClientRect();
+    dark.style.setProperty('--x', e.clientX - b.left + 'px'); dark.style.setProperty('--y', e.clientY - b.top + 'px');
+  });
+  const blob = $('#dados');
+  if (blob) {
+    const { find, t } = JSON.parse(blob.textContent), day = $('#dia'), sel = $('#acha');
+    const el = (n, x, ...k) => { const e = document.createElement(n); if (x) e.textContent = x; e.append(...k); return e; };
+    const count = () => {
+      const d = +day.value, a = Math.min(40, 9 + d), n = Math.min(60, Math.ceil(a * 1.5)), left = Math.ceil(d / 15) * 15 - d;
+      const v = [a, n, d < 2 ? t.notyet : Math.min(30, 7 + Math.floor((d - 1) / 2)), left ? left === 1 ? t.tomorrow : t.inn.replace('{n}', left) : t.today, d < 5 ? t.from5 : t.yes];
+      $('.day output').textContent = t.day.replace('{n}', d);
+      $('.day dl').replaceChildren(...t.rows.map((r, i) => el('div', '', el('dt', r), el('dd', String(v[i])))));
+    };
+    const where = () => {
+      const [n, ic, r] = find[sel.value], img = new Image(), a = el('a', t.see.replace('{n}', n));
+      img.src = `${top}icon/${ic}.png`; img.alt = ''; a.href = `item/${sel.value}`;
+      $('.res').replaceChildren(img, el('ol', '', ...r.map(p => el('li', '', el('span', p[0]), el('b', p[1])))), a);
+    };
+    day.oninput = count; sel.onchange = where; count(); where();
+  }
 })();
