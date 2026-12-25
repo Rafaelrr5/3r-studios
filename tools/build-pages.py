@@ -47,7 +47,7 @@ GAMES = {
 # modelos/<slug>/: complete sample sites of fictional businesses (copied from the preview workshop), linked from sites.html.
 # painel/: the private panel UI (data only through /api/painel/*, which needs the owner's login).
 # wiki/wpct/: player wiki of the Minecraft mod, generated in its own project (English at the root, pt/ inside).
-FOLDERS = {'wiki': {'.html', '.css', '.js', '.png', '.webp', '.jpg', '.woff2', '.txt', '.xml'}, 'painel': {'.html', '.css', '.js'}, 'exemplos': {'.html', '.css'}, 'modelos': {'.html', '.css', '.js', '.webp', '.jpg', '.woff2'}, 'p': {'.html', '.css', '.js', '.jpg', '.webp'}, 'img/sites': {'.webp'}, 'img/historia': {'.webp'}}
+FOLDERS = {'wiki': {'.html', '.css', '.js', '.png', '.webp', '.jpg', '.woff2', '.txt', '.xml', '.mp4'}, 'painel': {'.html', '.css', '.js'}, 'exemplos': {'.html', '.css'}, 'modelos': {'.html', '.css', '.js', '.webp', '.jpg', '.woff2'}, 'p': {'.html', '.css', '.js', '.jpg', '.webp'}, 'img/sites': {'.webp'}, 'img/historia': {'.webp'}}
 # Pages listed in sitemap.xml, as served by Cloudflare Pages (extensionless; / is index.html).
 PAGES = ('index.html', 'resenhopolis.html', 'sites.html', 'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'apps.html', 'sobre.html', 'privacidade.html', 'usar.html', 'wpct.html')
 SITE = 'https://3rstudios.com.br/'

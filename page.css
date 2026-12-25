@@ -239,3 +239,7 @@ html:not([lang="pt-BR"]) .doc .sh{display:block}html:not([lang="pt-BR"]) .doc .s
 .doc .lojas b{color:var(--fg);font-size:calc(1.125rem * var(--s))}
 .doc .lojas span{color:var(--mute)}
 .doc .foto{display:block;width:100%;height:auto;margin-top:44px;border-radius:12px}
+/* mod trailer: Portuguese end card on the pt-BR page, English on the others */
+.doc .trailer{margin:36px 0 0}.doc .trailer video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#000}
+.doc .trailer figcaption{margin-top:10px;color:var(--mute);font-size:calc(.95rem * var(--s))}
+html[lang="pt-BR"] .v-en,html:not([lang="pt-BR"]) .v-pt{display:none!important}

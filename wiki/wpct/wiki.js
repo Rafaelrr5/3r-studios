@@ -138,6 +138,8 @@
     const b = dark.getBoundingClientRect();
     dark.style.setProperty('--x', e.clientX - b.left + 'px'); dark.style.setProperty('--y', e.clientY - b.top + 'px');
   });
+  const film = $('#trailer video');
+  if (film) $$('a[href="#trailer"]').forEach(a => a.addEventListener('click', () => film.play().catch(() => {})));
   const blob = $('#dados');
   if (blob) {
     const { find, t } = JSON.parse(blob.textContent), day = $('#dia'), sel = $('#acha');

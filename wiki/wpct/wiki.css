@@ -127,3 +127,5 @@ html{background:#1f2320;color-scheme:dark}.c input,.c select{color-scheme:light}
 .c .toc a,.c main a{color:var(--link)}.c .pics a,.c .all a{color:var(--ink)}.c .b1,.c main a.b1{color:#241c00}.c main a.b2{color:#fff}
 .c .bt button[aria-pressed=true]{background:#ffd35c;color:#241c00}.c .sp{border-color:#ffd35c}.c .sp[open] summary{background:#ffd35c;color:#241c00}
 .c .to{border-left-color:#ffd35c}.c .st a{border-color:#ffd35c}.c kbd{background:#1f2320}
+.film{padding:clamp(1.2rem,4vh,3rem) 0 2.6rem;background:#0b0d0b;scroll-margin-top:-4rem}.scr{width:min(100%,calc(82vh*16/9),82rem);margin:0 auto}.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.c .film .cap{width:min(100%,calc(82vh*16/9),82rem);margin:1.1rem auto 0;padding:0 1.2rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.2rem}.c .film h2,.film p{margin:0}
