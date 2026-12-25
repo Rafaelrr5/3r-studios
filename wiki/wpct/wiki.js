@@ -1,6 +1,6 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const { top, home, lang } = document.body.dataset;
+  const { top, home, lang, v } = document.body.dataset;
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   // menu on small screens
@@ -13,7 +13,7 @@
   let wait;
   const load = () => wait ??= new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = `${top}search-${lang}.js`; s.onerror = no;
+    s.src = `${top}search-${lang}.js?v=${v}`; s.onerror = no;
     s.onload = () => ok(list = window.WIKI.map(e => [...e.slice(0, 4), plain(e[0]), plain(e[3] + ' ' + (e[4] || ''))]));
     document.head.append(s);
   });
