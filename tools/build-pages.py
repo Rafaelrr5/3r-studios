@@ -20,7 +20,7 @@ STATIC = (
     'ads.txt', 'app-ads.txt', '7b7d6fa04b8474720a413a98e120bb1a.txt',
     'resenhopolis.html', 'sobre.html', 'privacidade.html', '404.html', 'page.css',
     'sitemap.xml', 'robots.txt', '_headers', 'speculation-rules.json', 'sites.html', 'apps.html',
-    'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'img/whatsapp-demo.webp', 'img/portfolio/resenhopolis.webp',
+    'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'aplicativos.css', 'img/whatsapp-demo.webp', 'img/portfolio/resenhopolis.webp',
     'img/portfolio/minds-academy.webp', 'img/portfolio/base-infernal.webp', 'img/portfolio/mariamae.webp',
     'img/og.png', 'img/og-2.png', 'img/apple-touch-icon.png', 'img/favicon-48.png', 'site.css', 'site.js', 'home.css', '_redirects', 'fonts/fraunces-latin.woff2', 'fonts/fraunces-italic-latin.woff2',
     'fonts/instrument-sans-latin.woff2', 'img/portfolio/resenhopolis-m.webp', 'img/portfolio/varal.webp',
@@ -47,7 +47,7 @@ GAMES = {
 # modelos/<slug>/: complete sample sites of fictional businesses (copied from the preview workshop), linked from sites.html.
 # painel/: the private panel UI (data only through /api/painel/*, which needs the owner's login).
 # wiki/wpct/: player wiki of the Minecraft mod, generated in its own project (English at the root, pt/ inside).
-FOLDERS = {'wiki': {'.html', '.css', '.js', '.png', '.webp', '.jpg', '.woff2', '.txt', '.xml', '.mp4'}, 'painel': {'.html', '.css', '.js'}, 'exemplos': {'.html', '.css'}, 'modelos': {'.html', '.css', '.js', '.webp', '.jpg', '.woff2'}, 'p': {'.html', '.css', '.js', '.jpg', '.webp'}, 'img/sites': {'.webp'}, 'img/historia': {'.webp'}}
+FOLDERS = {'wiki': {'.html', '.css', '.js', '.png', '.webp', '.jpg', '.woff2', '.txt', '.xml', '.mp4'}, 'painel': {'.html', '.css', '.js'}, 'exemplos': {'.html', '.css'}, 'modelos': {'.html', '.css', '.js', '.webp', '.jpg', '.woff2'}, 'p': {'.html', '.css', '.js', '.jpg', '.webp'}, 'img/sites': {'.webp'}, 'img/aplicativos': {'.webp'}, 'img/historia': {'.webp'}}
 # Pages listed in sitemap.xml, as served by Cloudflare Pages (extensionless; / is index.html).
 PAGES = ('index.html', 'resenhopolis.html', 'sites.html', 'whatsapp.html', 'agentes-ia.html', 'aplicativos.html', 'apps.html', 'sobre.html', 'privacidade.html', 'usar.html', 'wpct.html')
 SITE = 'https://3rstudios.com.br/'

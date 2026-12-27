@@ -1,0 +1,127 @@
+/* /aplicativos: a request on the left, the real screen it became on the right. Loaded after page.css. */
+.doc.ap{width:min(100% - 2 * var(--pad),calc(var(--max) - 2 * var(--pad)));padding-top:calc(var(--hd) + 40px)}
+.ap section{margin-top:calc(84px * var(--s))}
+.ap h2{margin-top:0;text-wrap:balance}
+.ap img{height:auto}
+.ap ::selection{background:var(--y);color:var(--on-y)}
+
+/* Text links used as secondary actions */
+.doc.ap .ir{display:inline-flex;align-items:center;min-height:44px}
+.doc.ap .ctas{align-items:center;gap:12px 26px;margin-top:26px}
+
+/* Phone: a plain dark edge around a real screenshot */
+.ap .fone{border:7px solid #111;border-radius:38px;overflow:hidden;background:#111;box-shadow:0 34px 60px -34px var(--shadow)}
+.ap .fone img{display:block;width:100%;border-radius:31px}
+html[data-theme="dark"] .ap .fone{border-color:#3b3831}
+@media (prefers-color-scheme:dark){html[data-theme="auto"] .ap .fone{border-color:#3b3831}}
+
+/* Opening: request -> screen */
+.ap .abre{display:grid;margin-top:0;grid-template-columns:minmax(0,1fr) 330px 214px;grid-template-rows:auto 1fr;column-gap:44px}
+.ap .abre .txt{grid-area:1/1}
+.ap .pede{grid-area:2/1}
+.ap .abre .fone{grid-area:1/2/3/3;align-self:start}
+.ap .notas{grid-area:1/3/3/4;align-self:end;display:grid;padding-bottom:36px}
+.doc.ap .lede{margin-top:20px;max-width:30ch}
+.ap .pede{border:0;padding:0;min-width:0;margin-top:44px}
+.ap .pede legend{padding:0;margin-bottom:6px;color:var(--mute)}
+.ap .pede label{display:flex;align-items:center;gap:16px;min-height:50px;width:fit-content;max-width:100%;cursor:pointer;font:400 calc(clamp(21px,2vw,25px) * var(--s))/1.2 var(--serif);letter-spacing:-.01em}
+.ap .pede input{appearance:none;flex:none;width:20px;height:20px;margin:0;border:2px solid var(--fg);border-radius:50%;background:none;cursor:pointer}
+.ap .pede input:checked{border-width:6px}
+.ap .pede label span{padding:2px 6px;margin-left:-6px;background:linear-gradient(var(--y),var(--y)) 0 88%/0 40% no-repeat;transition:background-size .35s var(--ease)}
+.ap .pede label:hover span{background-size:100% 8%}
+.ap .pede input:checked+span{background-size:100% 40%}
+html[data-theme="dark"] .ap .pede input:checked+span{color:var(--y);background-size:100% 8%}
+@media (prefers-color-scheme:dark){html[data-theme="auto"] .ap .pede input:checked+span{color:var(--y);background-size:100% 8%}}
+.ap .abre .fone{display:grid}
+.ap .abre .fone img,.ap .notas>div{grid-area:1/1;visibility:hidden}
+.ap .abre .fone img{clip-path:inset(0 0 100% 0);transition:clip-path 0s .45s,visibility 0s .45s} /* the old screen waits under the new one */
+.ap .notas>div{align-self:end}
+.ap .abre:has([value="agenda"]:checked) .v-agenda,.ap .abre:has([value="mapa"]:checked) .v-mapa,
+.ap .abre:has([value="cadastro"]:checked) .v-cadastro,.ap .abre:has([value="filtros"]:checked) .v-filtros{visibility:visible;clip-path:inset(0);z-index:1;transition:clip-path .45s var(--ease)}
+@supports not selector(:has(a)){.ap .abre .v-agenda{visibility:visible;clip-path:none}}
+.ap .notas p{margin:0;font-size:calc(1rem * var(--s));line-height:1.45}
+.ap .notas p+p{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
+.ap .notas b{display:block;color:var(--fg);font-weight:600}
+
+/* What it can be */
+.doc.ap .pode{max-width:44ch;margin-top:calc(72px * var(--s));font:400 calc(clamp(22px,2.4vw,30px) * var(--s))/1.32 var(--serif);letter-spacing:-.015em;text-wrap:pretty}
+
+/* Work */
+.ap .cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 32px;max-width:none}
+.doc.ap .cab p{margin:0}
+.ap .feito img{border-radius:12px;border:1px solid var(--line)}
+.doc.ap .feito h3{margin:0}
+.doc.ap .feito p{margin-top:8px;max-width:44ch}
+.ap .maior{position:relative;display:grid;grid-template-columns:62.5% minmax(0,1fr);column-gap:148px;align-items:center;margin-top:52px}
+.ap .maior>img{width:100%}
+.ap .maior .fone{position:absolute;left:calc(62.5% - 84px);top:-32px;width:190px;border-width:5px;border-radius:26px}
+.ap .maior .fone img{border:0;border-radius:21px}
+.ap .outros{display:grid;grid-template-columns:1.778fr 2.286fr;gap:32px;margin-top:40px}
+.ap .outros img{width:100%;margin-bottom:18px}
+
+/* How it works: message, sketch, finished screen. Full-width ground. */
+.ap .como{padding:calc(64px * var(--s)) 0 0;background:var(--soft);box-shadow:0 0 0 100vmax var(--soft);clip-path:inset(0 -100vmax)}
+.doc.ap .passo3{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 260px 260px;gap:0 64px;max-width:none}
+.ap .passo3 li{display:grid;grid-template-rows:auto 1fr;margin:0;padding:0}
+.ap .passo3 .p{margin:0 0 22px;display:flex;gap:12px;font-weight:600;line-height:1.35;min-height:2.7em}
+.ap .passo3 .p b{font:400 calc(1.5rem * var(--s))/1 var(--serif)}
+/* Sketch and screen stand on the bottom edge of the band, cut at the same height */
+.ap .corte{height:calc(260px * 1.45);overflow:hidden;align-self:end}
+.ap .fala{display:flex;flex-direction:column}
+.ap .recado{align-self:start;justify-self:start;max-width:15em;margin:14px 0 0;padding:26px 30px;background:var(--card);border:1px solid var(--line);border-radius:26px 26px 26px 6px;font:400 calc(clamp(22px,2.3vw,30px) * var(--s))/1.25 var(--serif);letter-spacing:-.01em}
+.ap .passo3 .fone{border-width:6px;border-radius:32px;box-shadow:none}
+.ap .passo3 .fone img{border-radius:26px}
+.ap .risco{display:block;width:100%;height:auto;padding:6px;border:2px dashed var(--mute);border-radius:32px;color:var(--fg);stroke-width:1.6}
+.ap .risco .cheio{fill:var(--y)}
+html[data-theme="dark"] .ap .risco .sobre{stroke:#111}
+html[data-theme="dark"] .ap .recado{background:var(--bg)}
+@media (prefers-color-scheme:dark){html[data-theme="auto"] .ap .risco .sobre{stroke:#111}html[data-theme="auto"] .ap .recado{background:var(--bg)}}
+.doc.ap .legenda{margin-top:auto;padding:28px 0 40px;max-width:36ch;color:var(--mute);font-size:calc(.95rem * var(--s))}
+
+/* Questions and close */
+.ap .duvidas{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 48px}
+.doc.ap .faq{margin-top:0;max-width:none}
+.doc.ap .band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 48px}
+.doc.ap .band::before{content:none}
+.doc.ap .band p{margin:0}
+.doc.ap .band .diga{margin-top:14px;max-width:38ch;color:#D9D5CB}
+
+html[data-contrast="high"] .ap .feito img,html[data-contrast="high"] .ap .recado{border-color:var(--fg)}
+@media (forced-colors:active){.ap .pede input:checked{background:CanvasText}.ap .fone{border-color:CanvasText}}
+
+@media (max-width:1140px){
+  .ap .abre{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr}
+  .ap .abre .fone{grid-area:1/2/4/3}
+  .ap .notas{grid-area:3/1;align-self:start;padding:24px 0 0;max-width:44ch}
+  .ap .notas>div{align-self:start}
+  .ap .maior{column-gap:128px}
+  .doc.ap .passo3{grid-template-columns:minmax(0,1fr) 220px 220px;gap:0 36px}
+  .ap .corte{height:calc(220px * 1.45)}
+}
+@media (max-width:900px){.ap .maior{column-gap:96px}.ap .maior .fone{width:140px;left:calc(62.5% - 64px)}}
+@media (max-width:760px){
+  .doc.ap{padding-top:calc(var(--hd) + 28px)}
+  .ap section{margin-top:calc(60px * var(--s))}
+  .ap .abre{display:block;margin-top:0}
+  .ap .pede{margin-top:34px}
+  .ap .abre .fone{width:min(100%,264px);margin:20px auto 0}
+  .ap .abre .fone img{aspect-ratio:3/5;object-fit:cover;object-position:top}
+  .ap .notas{max-width:none}
+  .doc.ap .pode{margin-top:calc(48px * var(--s))}
+  .ap .maior{grid-template-columns:minmax(0,1fr) 116px;gap:20px;align-items:start;margin-top:20px}
+  .ap .maior>img{grid-column:1/-1}
+  .ap .maior>div:last-child{grid-area:2/1}
+  .ap .maior .fone{position:static;grid-area:2/2;width:auto;border-width:4px;border-radius:18px}
+  .ap .maior .fone img{border-radius:14px}
+  .ap .outros{grid-template-columns:1fr;gap:36px;margin-top:40px}
+  .ap .como{padding-top:calc(48px * var(--s))}
+  .doc.ap .passo3{grid-template-columns:1fr 1fr;gap:34px 18px;margin-top:26px}
+  .ap .passo3 li:first-child{grid-column:1/-1}
+  .ap .passo3 .p{margin-bottom:16px;min-height:0}
+  .ap .recado{margin-top:0}
+  .ap .corte{height:56vw;min-height:210px}
+  .doc.ap .legenda{padding:18px 0 0;max-width:none}
+  .ap .passo3 .fone{border-width:4px;border-radius:22px}.ap .passo3 .fone img{border-radius:18px}
+  .ap .risco{padding:4px;border-radius:22px}
+  .ap .duvidas{grid-template-columns:1fr}
+}
