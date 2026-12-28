@@ -223,7 +223,9 @@ html:not([lang="pt-BR"]) .doc .sh{display:block}html:not([lang="pt-BR"]) .doc .s
 .doc .thumbs small{margin-top:-6px;color:var(--mute);font-size:calc(.85rem * var(--s))}
 
 /* /sites hero: try-it-on-your-phone demo */
-.doc .inclui{color:var(--mute);margin-top:14px;max-width:44ch}
+.doc .inclui{color:var(--mute);margin-top:14px;max-width:44ch;text-wrap:balance;text-wrap:pretty}
+html:not([data-theme="dark"]) .doc .inclui+.ctas .cta.ghost{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 27%,transparent)}
+html[data-contrast="high"]:not([data-theme="dark"]) .doc .inclui+.ctas .cta.ghost{box-shadow:inset 0 0 0 2px var(--fg)}
 .doc .teste{display:flex;gap:20px;align-items:center;margin-top:32px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:560px}
 .doc .teste p{margin-top:0}
 .doc .teste .tt{font-weight:700;font-size:calc(1.125rem * var(--s));margin-bottom:6px}
